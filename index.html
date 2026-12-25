@@ -471,7 +471,7 @@ margin-bottom: 14px;
 <div class="brand-sub">Boss Battles, CIWS Miniguns &amp; Countermeasure Flares</div>
 </div>
 </div>
-  
+
 <nav>
 <button class="nav-btn active" data-screen="home" onclick="showScreen('home')">Homepage</button>
 <button class="nav-btn" data-screen="combat" onclick="showScreen('combat')">Combat</button>
@@ -1633,53 +1633,80 @@ enemyCleanReady = true;
 }
 imgEnemy.onload = prepEnemySpriteSheet;
 
+// Exact coordinate padding map for all 20 enemy planes in Enemy-Aircraft.png
+// Since planes face left: padL protects the nose, padR cuts off neighbor tails to the right
+const ENEMY_SPRITE_BOXES = {
+// Era 0: WWI (Row 0)
+"0_0": { padL: 0.02, padR: 0.08, padT: 0.04, padB: 0.04 }, // Fokker Dr.I
+"0_1": { padL: 0.02, padR: 0.07, padT: 0.04, padB: 0.04 }, // Albatros D.Va
+"0_2": { padL: 0.03, padR: 0.08, padT: 0.04, padB: 0.04 }, // Halberstadt CL.II
+"0_3": { padL: 0.02, padR: 0.08, padT: 0.04, padB: 0.04 }, // Pfalz D.XII
+"0_4": { padL: 0.02, padR: 0.06, padT: 0.04, padB: 0.04 }, // Fokker D.VII
+
+// Era 1: WWII (Row 1)
+"1_0": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // Bf 109G Gustav
+"1_1": { padL: 0.02, padR: 0.08, padT: 0.05, padB: 0.05 }, // Fw 190A Butcher
+"1_2": { padL: 0.02, padR: 0.08, padT: 0.05, padB: 0.05 }, // A6M5 Zero
+"1_3": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // Ki-61 Hien
+"1_4": { padL: 0.01, padR: 0.07, padT: 0.05, padB: 0.05 }, // Me 262 Schwalbe
+
+// Era 2: Cold War (Row 2)
+"2_0": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // MiG-15bis Fagot
+"2_1": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // MiG-19 Farmer
+"2_2": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // MiG-21SM Fishbed
+"2_3": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // Su-17 Fitter
+"2_4": { padL: 0.02, padR: 0.06, padT: 0.04, padB: 0.04 }, // Mi-24P Hind Gunship
+
+// Era 3: Modern (Row 3)
+"3_0": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // Su-27 Flanker
+"3_1": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // MiG-29 Fulcrum
+"3_2": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // Su-57 Felon
+"3_3": { padL: 0.01, padR: 0.08, padT: 0.05, padB: 0.05 }, // J-20 Mighty Dragon
+"3_4": { padL: 0.02, padR: 0.06, padT: 0.04, padB: 0.04 }  // Ka-52 Alligator
+};
+
 function drawAircraftOn(ctxTarget, x, y, w, h, color, trim, style, facingRight, pitch, roundelColor, isEnemy) {
 ctxTarget.save();
 ctxTarget.translate(x + w / 2, y + h / 2);
 
-// Only player planes rotate pitch directly; enemies fly nose-left
 if (!isEnemy) {
-// Player plane naturally faces right in aircraft.png
 if (!facingRight) ctxTarget.scale(-1, 1);
 ctxTarget.rotate(pitch || 0);
 } else {
-// Enemies in Enemy-Aircraft.png ALREADY point left!
-// If facingRight is true, we flip to right; otherwise leave pointing left
 if (facingRight) ctxTarget.scale(-1, 1);
 ctxTarget.rotate(-(pitch || 0));
 }
 
 let drawnFromSprite = false;
 
-// 1. Enemy Aircraft: sliced with padding so neighboring planes never bleed in
+// 1. Enemy Aircraft: sliced with tailored margins per plane
 if (isEnemy && imgEnemy.complete && imgEnemy.naturalWidth > 0) {
-const pool = ENEMY_ERAS[player ? player.plane.eraIndex : 0];
+const eraIdx = player ? player.plane.eraIndex : 0;
+const pool = ENEMY_ERAS[eraIdx] || ENEMY_ERAS[0];
 const match = pool.find(e => e.style === style) || pool[0];
 
 const colW = imgEnemy.naturalWidth / 5;
 const rowH = imgEnemy.naturalHeight / 4;
 
-// 6% inward margin to eliminate trailing tails/wings from neighboring grid cells
-const padX = colW * 0.06;
-const padY = rowH * 0.08;
+const key = match.row + "_" + match.col;
+const box = ENEMY_SPRITE_BOXES[key] || { padL: 0.02, padR: 0.08, padT: 0.05, padB: 0.05 };
 
-const sx = match.col * colW + padX;
-const sy = match.row * rowH + padY;
-const sw = colW - padX * 2;
-const sh = rowH - padY * 2;
+const sx = match.col * colW + colW * box.padL;
+const sy = match.row * rowH + rowH * box.padT;
+const sw = colW * (1 - box.padL - box.padR);
+const sh = rowH * (1 - box.padT - box.padB);
 
 ctxTarget.drawImage(imgEnemy, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
 drawnFromSprite = true;
 }
-// 2. Player Aircraft: sliced cleanly from aircraft.png (no circular logo)
+// 2. Player Aircraft: sliced from aircraft.png
 else if (!isEnemy && imgPlayer.complete && imgPlayer.naturalWidth > 0 && PLAYER_SPRITES[style]) {
 const s = PLAYER_SPRITES[style];
-
 const colW = imgPlayer.naturalWidth / 5;
 const rowH = imgPlayer.naturalHeight / 4;
 
-const padX = colW * 0.05;
-const padY = rowH * 0.08;
+const padX = colW * 0.04;
+const padY = rowH * 0.06;
 
 const sx = s.c * colW + padX;
 const sy = s.r * rowH + padY;
@@ -1690,7 +1717,7 @@ ctxTarget.drawImage(imgPlayer, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
 drawnFromSprite = true;
 }
 
-// 3. Fallback vector shape (only if images are missing)
+// 3. Fallback vector shape
 if (!drawnFromSprite) {
 const c1 = color || "#64748b";
 const c2 = trim || "#eab308";
