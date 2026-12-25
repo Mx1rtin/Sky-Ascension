@@ -397,18 +397,81 @@ margin-bottom: 14px;
 
 <header>
 <div class="brand">
-<svg width="42" height="42" viewBox="0 0 64 64" aria-label="Sky Ascension Logo">
-<polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="none" stroke="var(--accent)" stroke-width="3"/>
-<circle cx="32" cy="32" r="18" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
-<path d="M32 12 L42 36 L35 34 L35 48 L32 45 L29 48 L29 34 L22 36 Z" fill="var(--accent)"/>
-<path d="M16 40 L26 32 L26 37 L18 44 Z M48 40 L38 32 L38 37 L46 44 Z" fill="var(--text)"/>
+<svg width="48" height="48" viewBox="0 0 120 120" aria-label="Sky Ascension Crimson Warbird Logo" style="filter: drop-shadow(0 2px 8px rgba(255, 59, 59, 0.45));">
+<defs>
+<linearGradient id="cwShieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#242630"/>
+<stop offset="100%" stop-color="#121318"/>
+</linearGradient>
+<linearGradient id="cwRedBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#ff4757"/>
+<stop offset="50%" stop-color="#ff3b3b"/>
+<stop offset="100%" stop-color="#c02626"/>
+</linearGradient>
+<linearGradient id="cwSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="60%" stop-color="#cfd6e0"/>
+<stop offset="100%" stop-color="#8a95a5"/>
+</linearGradient>
+<linearGradient id="cwJetBody" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#f8fafc"/>
+<stop offset="45%" stop-color="#e2e8f0"/>
+<stop offset="85%" stop-color="#94a3b8"/>
+<stop offset="100%" stop-color="#64748b"/>
+</linearGradient>
+</defs>
+
+<!-- Flanking Swept Wings (Left) -->
+<path d="M 44 48 L 14 34 L 18 42 L 36 54 Z" fill="url(#cwSilver)"/>
+<path d="M 42 58 L 18 48 L 22 56 L 36 64 Z" fill="url(#cwSilver)" opacity="0.9"/>
+<path d="M 42 68 L 24 62 L 28 68 L 38 72 Z" fill="url(#cwSilver)" opacity="0.75"/>
+
+<!-- Flanking Swept Wings (Right) -->
+<path d="M 76 48 L 106 34 L 102 42 L 84 54 Z" fill="url(#cwSilver)"/>
+<path d="M 78 58 L 102 48 L 98 56 L 84 64 Z" fill="url(#cwSilver)" opacity="0.9"/>
+<path d="M 78 68 L 96 62 L 92 68 L 82 72 Z" fill="url(#cwSilver)" opacity="0.75"/>
+
+<!-- Outer Crimson Shield Rim -->
+<path d="M 60 16 L 88 32 C 88 62, 74 86, 60 98 C 46 86, 32 62, 32 32 Z" fill="url(#cwRedBorder)"/>
+
+<!-- Inner Charcoal Shield Body -->
+<path d="M 60 21 L 83 35 C 83 60, 71 80, 60 91 C 49 80, 37 60, 37 35 Z" fill="url(#cwShieldBg)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.6"/>
+
+<!-- Shield Top Star -->
+<polygon points="60,25 62,30 67,30 63,33 65,38 60,35 55,38 57,33 53,30 58,30" fill="#ffffff"/>
+
+<!-- Dynamic Contrail / Swoop Arc -->
+<path d="M 28 88 C 24 74, 38 62, 54 62 C 62 62, 72 66, 76 72 C 68 70, 54 70, 44 76 C 36 81, 32 86, 28 88 Z" fill="url(#cwSilver)" opacity="0.95"/>
+
+<!-- Diagonally Ascending Jet (Crimson Warbird) -->
+<g transform="translate(62, 52) rotate(-38)">
+<!-- Twin Canted Vertical Fins -->
+<polygon points="-8,18 -16,28 -10,28" fill="#94a3b8"/>
+<polygon points="8,18 16,28 10,28" fill="#94a3b8"/>
+
+<!-- Main Swept Wings -->
+<polygon points="0,-10 -34,16 -24,18 -4,12 0,16 4,12 24,18 34,16" fill="url(#cwJetBody)" stroke="#334155" stroke-width="1"/>
+<!-- Wingtip Missile Rails -->
+<line x1="-34" y1="12" x2="-34" y2="20" stroke="#ff3b3b" stroke-width="1.8"/>
+<line x1="34" y1="12" x2="34" y2="20" stroke="#ff3b3b" stroke-width="1.8"/>
+
+<!-- Jet Fuselage -->
+<polygon points="0,-34 6,-10 6,18 0,22 -6,18 -6,-10" fill="url(#cwJetBody)"/>
+
+<!-- Glass Canopy / Cockpit -->
+<polygon points="0,-24 3,-12 0,-8 -3,-12" fill="#0f172a" stroke="#00e5ff" stroke-width="0.8"/>
+
+<!-- Twin Afterburner Exhaust -->
+<rect x="-4" y="22" width="3" height="4" fill="#ff3b3b" rx="1"/>
+<rect x="1" y="22" width="3" height="4" fill="#ff3b3b" rx="1"/>
+</g>
 </svg>
 <div>
-<div class="brand-title">SKY ASCENSION</div>
+<div class="brand-title" style="letter-spacing: 1.8px;">SKY ASCENSION</div>
 <div class="brand-sub">Boss Battles, CIWS Miniguns &amp; Countermeasure Flares</div>
 </div>
 </div>
-
+  
 <nav>
 <button class="nav-btn active" data-screen="home" onclick="showScreen('home')">Homepage</button>
 <button class="nav-btn" data-screen="combat" onclick="showScreen('combat')">Combat</button>
