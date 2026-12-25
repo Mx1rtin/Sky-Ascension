@@ -915,6 +915,10 @@ const ENEMY_ERAS = [
 // LOAD SPRITE IMAGES FROM GAME FOLDER
 const imgPlayer = new Image();
 imgPlayer.src = "aircraft.png";
+  imgPlayer.addEventListener("load", () => {
+renderHome();
+renderHangar();
+});
 const imgEnemy = new Image();
 imgEnemy.src = "Enemy-Aircraft.png";
 const imgBoss = new Image();
