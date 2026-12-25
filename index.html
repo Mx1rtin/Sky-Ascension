@@ -1702,6 +1702,7 @@ drawnFromSprite = true;
 // 2. Player Aircraft: sliced from aircraft.png
 else if (!isEnemy && imgPlayer.complete && imgPlayer.naturalWidth > 0 && PLAYER_SPRITES[style]) {
 const s = PLAYER_SPRITES[style];
+
 const colW = imgPlayer.naturalWidth / 5;
 const rowH = imgPlayer.naturalHeight / 4;
 
@@ -1713,7 +1714,16 @@ const sy = s.r * rowH + padY;
 const sw = colW - padX * 2;
 const sh = rowH - padY * 2;
 
-ctxTarget.drawImage(imgPlayer, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+// Auto-fit while preserving the natural proportions of the aircraft
+const spriteAspect = sw / sh;
+let dw = w;
+let dh = w / spriteAspect;
+if (dh > h) {
+dh = h;
+dw = h * spriteAspect;
+}
+
+ctxTarget.drawImage(imgPlayer, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
 drawnFromSprite = true;
 }
 
