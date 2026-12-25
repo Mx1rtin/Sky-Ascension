@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tactical">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sky Ascension</title>
+<style>
+:root, [data-theme="tactical"] {
+--bg: #070a0f;
+--bg2: #0f1520;
+--panel: #141c2b;
+--panel-accent: #1a2538;
+--border: #223249;
+--text: #e6f1ff;
+--muted: #8ea4be;
+--accent: #00e5ff;
+--accent-hover: #38eeff;
+--accent-text: #05131a;
+--danger: #ff4757;
+--success: #2ed573;
+--sky-top: #081a33;
+--sky-mid: #1b4977;
+--sky-bot: #5b93c4;
+--sea-deep: #022038;
+--sea-mid: #05416b;
+--sea-wave: #38bdf8;
+--sea-foam: #e0f2fe;
+}
+[data-theme="golden"] {
+--bg: #0b132b; --bg2: #162038; --panel: #1e2c4c; --panel-accent: #273961;
+--border: #385074; --text: #f8fafc; --muted: #a9bcd0;
+--accent: #f4c430; --accent-hover: #ffd659; --accent-text: #161925;
+--danger: #e63946; --success: #52b788;
+--sky-top: #142845; --sky-mid: #254d7e; --sky-bot: #6c99cb;
+--sea-deep: #042642; --sea-mid: #0b4977; --sea-wave: #facc15; --sea-foam: #fef9c3;
+}
+[data-theme="crimson"] {
+--bg: #121216; --bg2: #1a1a20; --panel: #23232c; --panel-accent: #2e2e3a;
+--border: #3f3f50; --text: #f4f4f6; --muted: #a3a7b7;
+--accent: #e63946; --accent-hover: #ff4d5a; --accent-text: #ffffff;
+--danger: #ff2e43; --success: #38b000;
+--sky-top: #211c2b; --sky-mid: #4a3449; --sky-bot: #92586f;
+--sea-deep: #1a162b; --sea-mid: #3b2042; --sea-wave: #ff6b81; --sea-foam: #ffe3e8;
+}
+[data-theme="emerald"] {
+--bg: #060e0a; --bg2: #0b1a13; --panel: #11261c; --panel-accent: #173527;
+--border: #1f4734; --text: #e8fff3; --muted: #8ab8a1;
+--accent: #10b981; --accent-hover: #34d399; --accent-text: #041710;
+--danger: #ef4444; --success: #22c55e;
+--sky-top: #0a201b; --sky-mid: #16473c; --sky-bot: #3e7e6e;
+--sea-deep: #021a14; --sea-mid: #08382c; --sea-wave: #34d399; --sea-foam: #d1fae5;
+}
+[data-theme="arctic"] {
+--bg: #0a101d; --bg2: #131c2e; --panel: #1a273f; --panel-accent: #243555;
+--border: #354a6e; --text: #f1f5f9; --muted: #94a3b8;
+--accent: #7dd3fc; --accent-hover: #bae6fd; --accent-text: #082f49;
+--danger: #f43f5e; --success: #4ade80;
+--sky-top: #102644; --sky-mid: #25507d; --sky-bot: #8bb1d8;
+--sea-deep: #06233d; --sea-mid: #0c436f; --sea-wave: #7dd3fc; --sea-foam: #e0f2fe;
+}
+[data-theme="sunset"] {
+--bg: #140d12; --bg2: #21131b; --panel: #2b1923; --panel-accent: #3b212f;
+--border: #4d2b3c; --text: #fff3eb; --muted: #cfa99e;
+--accent: #ff7b00; --accent-hover: #ff9933; --accent-text: #1c0c04;
+--danger: #ef233c; --success: #4cc9f0;
+--sky-top: #3b1435; --sky-mid: #782846; --sky-bot: #c95738;
+--sea-deep: #240a1b; --sea-mid: #4a1329; --sea-wave: #f97316; --sea-foam: #fed7aa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", -apple-system, Arial, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; transition: transform 0.05s ease; }
+body.screen-shaking { transform: translate(var(--shake-x, 0px), var(--shake-y, 0px)); }
+
+header {
+background: var(--bg2);
+border-bottom: 2px solid var(--border);
+padding: 12px 24px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-title { font-size: 22px; font-weight: 800; letter-spacing: 1.5px; color: var(--accent); }
+.brand-sub { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav-btn {
+background: var(--panel);
+color: var(--text);
+border: 1px solid var(--border);
+padding: 8px 14px;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+font-size: 13px;
+transition: all 0.15s ease;
+}
+.nav-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.nav-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+.rc-pill {
+background: var(--panel);
+border: 1px solid var(--accent);
+padding: 6px 14px;
+border-radius: 20px;
+font-weight: 800;
+font-size: 13px;
+color: var(--accent);
+letter-spacing: 0.5px;
+}
+.test-rc-btn {
+background: var(--panel);
+border: 1px solid var(--border);
+color: var(--muted);
+padding: 6px 10px;
+border-radius: 6px;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+}
+.test-rc-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 22px; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+.hero {
+background: linear-gradient(135deg, var(--panel), var(--bg2));
+border: 1px solid var(--border);
+border-radius: 14px;
+padding: 26px 30px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 24px;
+flex-wrap: wrap;
+margin-bottom: 22px;
+}
+.hero h1 { font-size: 32px; margin-bottom: 8px; color: var(--accent); }
+.hero p { color: var(--muted); max-width: 620px; line-height: 1.55; margin-bottom: 16px; font-size: 14px; }
+
+.btn {
+background: var(--accent);
+color: var(--accent-text);
+border: none;
+padding: 9px 16px;
+border-radius: 8px;
+font-weight: 700;
+cursor: pointer;
+font-size: 13px;
+transition: all 0.15s ease;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+}
+.btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); background: var(--panel-accent); }
+.btn-danger { background: var(--danger); color: #ffffff; }
+.btn-danger:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card {
+background: var(--panel);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 16px;
+transition: border-color 0.15s;
+}
+.card.equipped { border: 2px solid var(--accent); box-shadow: 0 0 16px rgba(0,229,255,0.15); }
+.era-tag {
+display: inline-block;
+font-size: 10px;
+font-weight: 800;
+text-transform: uppercase;
+letter-spacing: 1px;
+padding: 3px 8px;
+border-radius: 5px;
+background: var(--bg2);
+color: var(--accent);
+border: 1px solid var(--border);
+margin-bottom: 8px;
+}
+.card h3 { margin-bottom: 8px; font-size: 17px; }
+.preview-box {
+width: 100%;
+height: 78px;
+background: linear-gradient(180deg, var(--sky-top), var(--sky-mid));
+border: 1px solid var(--border);
+border-radius: 8px;
+margin-bottom: 10px;
+display: block;
+}
+.stat-row {
+display: flex;
+justify-content: space-between;
+font-size: 12px;
+color: var(--muted);
+padding: 4px 0;
+border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.stat-row span:last-child { color: var(--text); font-weight: 600; }
+
+.section-title { font-size: 20px; margin: 22px 0 12px; color: var(--accent); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.era-tabs-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.era-filter-btn {
+background: var(--bg2);
+color: var(--muted);
+border: 1px solid var(--border);
+padding: 6px 14px;
+border-radius: 20px;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+}
+.era-filter-btn.active { background: var(--panel-accent); color: var(--accent); border-color: var(--accent); }
+
+.livery-select-wrap { margin-top: 10px; }
+.livery-select-wrap label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+.livery-select {
+width: 100%;
+background: var(--bg2);
+color: var(--text);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 6px 8px;
+font-size: 12px;
+font-weight: 600;
+outline: none;
+}
+.livery-select:focus { border-color: var(--accent); }
+
+.combat-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; }
+.hud-bar {
+width: 100%;
+max-width: 980px;
+background: var(--panel);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 10px 18px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 12px;
+font-size: 13px;
+font-weight: 700;
+}
+.hud-bar span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* BOSS HEALTH BAR */
+.boss-hud-bar {
+width: 100%;
+max-width: 980px;
+background: rgba(18, 18, 22, 0.9);
+border: 2px solid var(--danger);
+border-radius: 8px;
+padding: 8px 14px;
+display: none;
+flex-direction: column;
+gap: 4px;
+box-shadow: 0 0 20px rgba(255, 71, 87, 0.35);
+}
+.boss-hud-bar.active { display: flex; }
+.boss-title-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--danger); }
+.boss-track { width: 100%; height: 10px; background: #090d16; border-radius: 5px; overflow: hidden; border: 1px solid #3f1e25; }
+.boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff4757, #ffa502); transition: width 0.1s linear; }
+
+/* RELOADING BANNER */
+.boss-banner {
+position: absolute;
+top: 72px;
+background: rgba(0, 229, 255, 0.18);
+border: 2px solid var(--accent);
+color: #ffffff;
+font-weight: 900;
+font-size: 15px;
+letter-spacing: 1.2px;
+text-transform: uppercase;
+padding: 6px 20px;
+border-radius: 30px;
+backdrop-filter: blur(4px);
+box-shadow: 0 0 24px rgba(0, 229, 255, 0.4);
+display: none;
+animation: pulseBanner 1s infinite alternate;
+}
+.boss-banner.show { display: block; }
+@keyframes pulseBanner {
+from { transform: scale(1); opacity: 0.85; }
+to { transform: scale(1.04); opacity: 1; }
+}
+
+canvas#gameCanvas {
+width: 100%;
+max-width: 980px;
+height: auto;
+border: 2px solid var(--border);
+border-radius: 12px;
+background: #081a33;
+display: block;
+box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.controls-hint { font-size: 12px; color: var(--muted); text-align: center; }
+
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.keybind-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 0;
+border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.key-btn {
+min-width: 110px;
+background: var(--bg2);
+color: var(--accent);
+border: 1px solid var(--border);
+padding: 6px 12px;
+border-radius: 6px;
+font-weight: 700;
+cursor: pointer;
+text-align: center;
+}
+.key-btn.listening { background: var(--accent); color: var(--accent-text); }
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+.theme-card {
+background: var(--bg2);
+border: 2px solid var(--border);
+border-radius: 10px;
+padding: 10px;
+cursor: pointer;
+text-align: left;
+color: var(--text);
+}
+.theme-card.active { border-color: var(--accent); }
+.swatches { display: flex; gap: 6px; margin-top: 6px; }
+.swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); }
+
+.award-overlay {
+position: fixed;
+inset: 0;
+background: rgba(4, 9, 16, 0.82);
+backdrop-filter: blur(4px);
+display: none;
+align-items: center;
+justify-content: center;
+z-index: 9999;
+padding: 20px;
+}
+.award-overlay.show { display: flex; }
+.award-card {
+background: linear-gradient(145deg, var(--panel), var(--bg2));
+border: 2px solid var(--accent);
+box-shadow: 0 0 42px rgba(0, 229, 255, 0.35);
+border-radius: 16px;
+padding: 30px 36px;
+max-width: 440px;
+width: 100%;
+text-align: center;
+animation: awardPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+@keyframes awardPop {
+from { transform: scale(0.75); opacity: 0; }
+to { transform: scale(1); opacity: 1; }
+}
+.award-badge {
+display: inline-block;
+background: var(--accent);
+color: var(--accent-text);
+font-weight: 800;
+font-size: 11px;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+padding: 4px 14px;
+border-radius: 999px;
+margin-bottom: 12px;
+}
+.award-card h2 { font-size: 26px; color: var(--accent); margin-bottom: 6px; }
+.award-card p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 20px; }
+
+.log-entry {
+background: var(--panel);
+border-left: 4px solid var(--accent);
+border-radius: 8px;
+padding: 16px;
+margin-bottom: 14px;
+}
+.log-entry h3 { color: var(--accent); margin-bottom: 6px; font-size: 16px; }
+.log-entry ul { padding-left: 20px; color: var(--muted); line-height: 1.6; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<svg width="42" height="42" viewBox="0 0 64 64" aria-label="Sky Ascension Logo">
+<polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="32" cy="32" r="18" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M32 12 L42 36 L35 34 L35 48 L32 45 L29 48 L29 34 L22 36 Z" fill="var(--accent)"/>
+<path d="M16 40 L26 32 L26 37 L18 44 Z M48 40 L38 32 L38 37 L46 44 Z" fill="var(--text)"/>
+</svg>
+<div>
+<div class="brand-title">SKY ASCENSION</div>
+<div class="brand-sub">Boss Battles, CIWS Miniguns &amp; Countermeasure Flares</div>
+</div>
+</div>
+
+<nav>
+<button class="nav-btn active" data-screen="home" onclick="showScreen('home')">Homepage</button>
+<button class="nav-btn" data-screen="combat" onclick="showScreen('combat')">Combat</button>
+<button class="nav-btn" data-screen="hangar" onclick="showScreen('hangar')">Hangar &amp; Tech Tree</button>
+<button class="nav-btn" data-screen="updates" onclick="showScreen('updates')">Update Log</button>
+<button class="nav-btn" data-screen="settings" onclick="showScreen('settings')">Settings</button>
+</nav>
+
+<div class="header-right">
+<button class="test-rc-btn" onclick="addTestRc(2000)">+2,000 RC</button>
+<div class="rc-pill">RC: <span id="headerRc">0</span></div>
+</div>
+</header>
+
+<main>
+<!-- HOMEPAGE -->
+<section id="screen-home" class="screen active">
+<div class="hero">
+<div>
+<h1>Command the Skies</h1>
+<p>Pilot 20 historically authentic warplanes from WWI biplanes to 5th-generation stealth fighters. Battle through 20 challenging waves of rival aces and naval ships, culminating in a climactic Dreadnought Destroyer boss battle armed with a devastating C-RAM rotary minigun!</p>
+<div style="display:flex; gap:10px; flex-wrap:wrap;">
+<button class="btn" onclick="showScreen('combat')">Launch Combat</button>
+<button class="btn btn-secondary" onclick="showScreen('hangar')">Hangar &amp; Liveries</button>
+<button class="btn btn-secondary" onclick="showScreen('settings')">Keybinds &amp; Themes</button>
+</div>
+</div>
+<div class="card" style="min-width:280px;">
+<div class="era-tag" id="homeEraTag">WWI</div>
+<h3 id="homePlaneName">Sopwith Camel</h3>
+<canvas id="homePreviewCanvas" class="preview-box" width="248" height="78"></canvas>
+<div class="stat-row"><span>Active Livery</span><span id="homeLiveryName">United Kingdom</span></div>
+<div class="stat-row"><span>Research Credits</span><span id="homeRc">0 RC</span></div>
+<div class="stat-row"><span>Total Kills</span><span id="homeKills">0</span></div>
+<div class="stat-row"><span>Planes Unlocked</span><span id="homeUnlocked">1 / 20</span></div>
+<div class="stat-row"><span>Armament</span><span id="homeWeapons">Cannons</span></div>
+</div>
+</div>
+
+<div class="card-grid">
+<div class="card">
+<h3>Wave 20 Boss Battle</h3>
+<p style="color:var(--muted); font-size:13px; line-height:1.5;">Face the Dreadnought Destroyer! Surviving its rapid-fire C-RAM minigun bursts shakes the entire screen. Attack aggressively when it halts fire to reload!</p>
+</div>
+<div class="card">
+<h3>Countermeasure Flares</h3>
+<p style="color:var(--muted); font-size:13px; line-height:1.5;">Jets armed with missiles can pop defensive magnesium flares. Divert incoming enemy missiles away at the very last second.</p>
+</div>
+<div class="card">
+<h3>Cinematic Explosions &amp; Sinking Ships</h3>
+<p style="color:var(--muted); font-size:13px; line-height:1.5;">Massive multi-stage fiery explosions, debris clouds, and realistic stern-tilt ship sinking animations plunging into dynamic ocean swells.</p>
+</div>
+</div>
+</section>
+
+<!-- COMBAT -->
+<section id="screen-combat" class="screen">
+<div class="combat-wrap">
+<div class="boss-hud-bar" id="bossHud">
+<div class="boss-title-row">
+<span>DREADNOUGHT DESTROYER (BOSS)</span>
+<span id="bossHpText">2,400 / 2,400 HP</span>
+</div>
+<div class="boss-track">
+<div class="boss-fill" id="bossHpFill"></div>
+</div>
+</div>
+
+<div class="boss-banner" id="bossBanner">Destroyer is reloading. Now is your chance!</div>
+
+<div class="hud-bar">
+<span id="hudPlane">Plane: Sopwith Camel</span>
+<span id="hudHp">HP: 100 / 100</span>
+<span id="hudWave">Wave: 1</span>
+<span id="hudKills">Kills: 0</span>
+<span id="hudRunRc">Sortie: 0 RC</span>
+<span id="hudFlares" style="color:var(--accent);">Flares: --</span>
+<button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="endCombatEarly()">Return to Base</button>
+</div>
+<canvas id="gameCanvas" width="980" height="540"></canvas>
+<div class="controls-hint" id="controlsHint"></div>
+</div>
+</section>
+
+<!-- HANGAR & TECH TREE -->
+<section id="screen-hangar" class="screen">
+<h2 class="section-title">Equipped Aircraft Upgrades</h2>
+<div class="card-grid" id="upgradeGrid" style="margin-bottom:24px;"></div>
+
+<div class="section-title">
+<span>Tech Tree &amp; Country Liveries (20 Aircraft)</span>
+<div class="era-tabs-bar" id="eraFilterBar">
+<button class="era-filter-btn active" onclick="filterEra('ALL')">All Eras (20)</button>
+<button class="era-filter-btn" onclick="filterEra('WWI')">WWI</button>
+<button class="era-filter-btn" onclick="filterEra('WWII')">WWII</button>
+<button class="era-filter-btn" onclick="filterEra('Cold War')">Cold War</button>
+<button class="era-filter-btn" onclick="filterEra('Modern')">Modern</button>
+</div>
+</div>
+<div class="card-grid" id="techTreeGrid"></div>
+</section>
+
+<!-- UPDATE LOG -->
+<section id="screen-updates" class="screen">
+<h2 class="section-title">Major Update Log</h2>
+<div class="log-entry">
+<h3>Major Update 4.0 — Wave 20 Dreadnought Boss, C-RAM Minigun &amp; Flares</h3>
+<ul>
+<li>Added a climactic Wave 20 Boss Battle featuring the massive Dreadnought Destroyer naval warship.</li>
+<li>Implemented high-velocity C-RAM rotary minigun barrage with a 5-second reload phase and full webpage screen-shake effects.</li>
+<li>Dedicated boss health bar pinned to the top of combat HUD with on-screen tactical reload alert.</li>
+<li>Added Countermeasure Flares (Key F) for all missile-capable aircraft, diverting incoming enemy homing missiles at the last second.</li>
+<li>Added realistic multi-layered volumetric clouds and deep animated ocean swells with breaking foam.</li>
+<li>Expanded fiery explosion radii and introduced realistic stern-tilting, sinking ship wreck animations.</li>
+<li>Integrated custom sprite rendering for player aircraft (<code>aircraft.png</code>), enemy planes (<code>Enemy-Aircraft.png</code>), and boss destroyer (<code>boss-destroyer.png</code>).</li>
+</ul>
+</div>
+<div class="log-entry">
+<h3>Small Update — New Revised Aircraft Skins</h3>
+<ul>
+<li>Rebuilt side-profile aircraft skins for all 20 playable warplanes to match the detailed sprite sheet silhouettes.</li>
+<li>Added individual historical skins for every rival enemy aircraft across WWI, WWII, Cold War, and Modern eras.</li>
+<li>Enemy nose cannons fire along their exact pitch angle, and shot-down aircraft keep their airframe silhouette.</li>
+</ul>
+</div>
+<div class="log-entry">
+<h3>Major Update 3.0 — 20 Aircraft, Historical Liveries &amp; Naval Buoyancy</h3>
+<ul>
+<li>Added 5 distinct aircraft per era (20 total) featuring authentic real-world liveries for nations that flew them.</li>
+<li>Implemented dynamic pitch physics: aircraft tilt their nose up during ascents and down during descents.</li>
+<li>Enemies adjust altitude with realistic nose pitch to align straight-line cannon bursts.</li>
+<li>Upgraded naval combat: ships feature buoyant water-bobbing and pitch rocking in rolling ocean waves.</li>
+<li>Added light Patrol Boats with flak cannons and heavy Destroyers with dual artillery turrets.</li>
+</ul>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section id="screen-settings" class="screen">
+<h2 class="section-title">Settings</h2>
+<div class="settings-grid">
+<div class="card">
+<h3>Keybinds</h3>
+<p style="color:var(--muted); font-size:12px; margin-bottom:10px;">Click any button to assign a new key.</p>
+<div id="keybindList"></div>
+</div>
+
+<div class="card">
+<h3>Visual Theme (6 Palettes)</h3>
+<p style="color:var(--muted); font-size:12px;">Default theme is Tactical Stealth.</p>
+<div class="theme-grid" id="themeGrid"></div>
+</div>
+
+<div class="card">
+<h3>Progress Management</h3>
+<p style="color:var(--muted); font-size:12px; line-height:1.5; margin-bottom:14px;">Resetting your account clears all Research Credits, unlocked aircraft, liveries, upgrades, and restores default settings.</p>
+<button class="btn btn-danger" onclick="resetAccount()">Reset Account</button>
+</div>
+</div>
+</section>
+</main>
+
+<!-- AWARD MODAL -->
+<div id="awardOverlay" class="award-overlay" onclick="closeAward()">
+<div class="award-card" onclick="event.stopPropagation()">
+<div class="award-badge">Aircraft Unlocked</div>
+<h2 id="awardTitle">F-22 Raptor Unlocked!</h2>
+<p id="awardSubtitle">5th Gen Stealth Fighter • Equipped for Combat</p>
+<button class="btn" onclick="closeAward()" style="margin: 0 auto;">Enter Hangar</button>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY = "sky_ascension_save_v4";
+
+const THEMES = [
+{ id: "tactical", name: "Tactical Stealth (Default)", colors: ["#070a0f", "#141c2b", "#00e5ff"] },
+{ id: "golden", name: "Golden Ace", colors: ["#0b132b", "#1e2c4c", "#f4c430"] },
+{ id: "crimson", name: "Crimson Warbird", colors: ["#121216", "#23232c", "#e63946"] },
+{ id: "emerald", name: "Emerald Squadron", colors: ["#060e0a", "#11261c", "#10b981"] },
+{ id: "arctic", name: "Arctic Interceptor", colors: ["#0a101d", "#1a273f", "#7dd3fc"] },
+{ id: "sunset", name: "Afterburner Sunset", colors: ["#140d12", "#2b1923", "#ff7b00"] }
+];
+
+const DEFAULT_KEYBINDS = {
+up: "KeyW",
+down: "KeyS",
+left: "KeyA",
+right: "KeyD",
+fire: "Space",
+bomb: "KeyB",
+rocket: "KeyR",
+missile: "KeyM",
+flare: "KeyF"
+};
+
+const KEY_LABELS = {
+up: "Climb (Nose Up)",
+down: "Dive (Nose Down)",
+left: "Throttle Back",
+right: "Throttle Forward",
+fire: "Primary Cannons",
+bomb: "Drop Bomb",
+rocket: "Fire Rockets",
+missile: "Launch Guided Missile",
+flare: "Deploy Flares (Decoy)"
+};
+
+// 20 HISTORICALLY AUTHENTIC AIRCRAFT (5 PER ERA) WITH REAL-WORLD COUNTRY LIVERIES
+const PLANES = [
+// WWI (Era 0)
+{
+id: "sopwith", name: "Sopwith Camel", era: "WWI", eraIndex: 0, cost: 0, hp: 100, speed: 4.6, gunDmg: 18,
+style: "sopwith", bombs: false, rockets: false, missiles: false, boats: false,
+liveries: [
+{ id: "uk", name: "United Kingdom (RFC)", color: "#556b2f", trim: "#c2b280", roundel: "#dc2626" },
+{ id: "us", name: "United States (USAS 17th Aero)", color: "#47553c", trim: "#d4c5a9", roundel: "#2563eb" },
+{ id: "be", name: "Belgium (Aviation Militaire)", color: "#3d4d34", trim: "#eab308", roundel: "#dc2626" }
+]
+},
+{
+id: "se5a", name: "SE5a Scout", era: "WWI", eraIndex: 0, cost: 160, hp: 125, speed: 5.0, gunDmg: 24,
+style: "se5a", bombs: false, rockets: false, missiles: false, boats: true,
+liveries: [
+{ id: "uk", name: "United Kingdom (No. 56 Sqn)", color: "#635336", trim: "#ded2ba", roundel: "#dc2626" },
+{ id: "us", name: "United States (USAS 25th Aero)", color: "#4f4532", trim: "#cbd5e1", roundel: "#2563eb" },
+{ id: "au", name: "Australia (No. 2 Sqn AFC)", color: "#54462c", trim: "#facc15", roundel: "#dc2626" }
+]
+},
+{
+id: "bristol", name: "Bristol F.2B", era: "WWI", eraIndex: 0, cost: 340, hp: 155, speed: 5.2, gunDmg: 28,
+style: "bristol", bombs: true, rockets: false, missiles: false, boats: true,
+liveries: [
+{ id: "uk", name: "United Kingdom (RFC No. 11 Sqn)", color: "#384d38", trim: "#c9c2ad", roundel: "#dc2626" },
+{ id: "au", name: "Australia (No. 1 Sqn AFC)", color: "#475e3e", trim: "#e2e8f0", roundel: "#dc2626" },
+{ id: "ca", name: "Canada (Canadian Air Force)", color: "#2d3e2d", trim: "#f1f5f9", roundel: "#ef4444" }
+]
+},
+{
+id: "spad", name: "SPAD S.XIII", era: "WWI", eraIndex: 0, cost: 520, hp: 175, speed: 5.6, gunDmg: 32,
+style: "spad", bombs: true, rockets: false, missiles: false, boats: true,
+liveries: [
+{ id: "fr", name: "France (Aéronautique Militaire)", color: "#856d46", trim: "#38bdf8", roundel: "#dc2626" },
+{ id: "us", name: "United States (Rickenbacker 94th)", color: "#6b5838", trim: "#ef4444", roundel: "#2563eb" },
+{ id: "it", name: "Italy (Corpo Aeronautico)", color: "#78623b", trim: "#22c55e", roundel: "#dc2626" }
+]
+},
+{
+id: "nieuport", name: "Nieuport 28", era: "WWI", eraIndex: 0, cost: 680, hp: 190, speed: 5.8, gunDmg: 35,
+style: "nieuport", bombs: true, rockets: false, missiles: false, boats: true,
+liveries: [
+{ id: "us", name: "United States (95th Aero Sqn)", color: "#7c6843", trim: "#f87171", roundel: "#2563eb" },
+{ id: "fr", name: "France (Escadrille N.561)", color: "#6b5938", trim: "#60a5fa", roundel: "#dc2626" },
+{ id: "gr", name: "Greece (Hellenic Naval Air)", color: "#54462e", trim: "#38bdf8", roundel: "#0284c7" }
+]
+},
+
+// WWII (Era 1)
+{
+id: "spitfire", name: "Spitfire Mk.IX", era: "WWII", eraIndex: 1, cost: 850, hp: 220, speed: 6.2, gunDmg: 40,
+style: "spitfire", bombs: true, rockets: true, missiles: false, boats: true,
+liveries: [
+{ id: "uk", name: "United Kingdom (RAF Day Fighter)", color: "#475550", trim: "#eab308", roundel: "#dc2626" },
+{ id: "ca", name: "Canada (RCAF 401 Sqn)", color: "#3e4c47", trim: "#93c5fd", roundel: "#dc2626" },
+{ id: "pl", name: "Poland (No. 303 Polish Sqn)", color: "#4a5b54", trim: "#f87171", roundel: "#dc2626" }
+]
+},
+{
+id: "mustang", name: "P-51D Mustang", era: "WWII", eraIndex: 1, cost: 1250, hp: 255, speed: 6.7, gunDmg: 46,
+style: "mustang", bombs: true, rockets: true, missiles: false, boats: true,
+liveries: [
+{ id: "us", name: "United States (USAAF 8th AF)", color: "#cbd5e1", trim: "#dc2626", roundel: "#2563eb" },
+{ id: "uk", name: "United Kingdom (RAF Mustang IV)", color: "#4b5563", trim: "#38bdf8", roundel: "#dc2626" },
+{ id: "au", name: "Australia (RAAF No. 77 Sqn)", color: "#94a3b8", trim: "#22c55e", roundel: "#dc2626" }
+]
+},
+{
+id: "corsair", name: "F4U-1D Corsair", era: "WWII", eraIndex: 1, cost: 1650, hp: 285, speed: 6.8, gunDmg: 52,
+style: "corsair", bombs: true, rockets: true, missiles: false, boats: true,
+liveries: [
+{ id: "us", name: "United States (US Navy Glossy Blue)", color: "#1e3a5f", trim: "#f8fafc", roundel: "#2563eb" },
+{ id: "uk", name: "United Kingdom (Fleet Air Arm)", color: "#2d4a58", trim: "#cbd5e1", roundel: "#dc2626" },
+{ id: "nz", name: "New Zealand (RNZAF Pacific)", color: "#172e4a", trim: "#60a5fa", roundel: "#0284c7" }
+]
+},
+{
+id: "lightning", name: "P-38J Lightning", era: "WWII", eraIndex: 1, cost: 1950, hp: 310, speed: 7.0, gunDmg: 56,
+style: "lightning", bombs: true, rockets: true, missiles: false, boats: true,
+liveries: [
+{ id: "us", name: "United States (Bare Metal USAAF)", color: "#94a3b8", trim: "#ef4444", roundel: "#2563eb" },
+{ id: "fr", name: "France (Free French Air Force)", color: "#3f4d43", trim: "#38bdf8", roundel: "#dc2626" },
+{ id: "au", name: "Australia (1 PRU RAAF)", color: "#64748b", trim: "#facc15", roundel: "#dc2626" }
+]
+},
+{
+id: "hurricane", name: "Hawker Hurricane", era: "WWII", eraIndex: 1, cost: 2150, hp: 330, speed: 6.5, gunDmg: 54,
+style: "hurricane", bombs: true, rockets: true, missiles: false, boats: true,
+liveries: [
+{ id: "uk", name: "United Kingdom (Battle of Britain)", color: "#4d533c", trim: "#facc15", roundel: "#dc2626" },
+{ id: "su", name: "Soviet Union (VVS Lend-Lease)", color: "#475569", trim: "#ef4444", roundel: "#dc2626" },
+{ id: "fi", name: "Finland (Finnish Air Force)", color: "#3f4a38", trim: "#67e8f9", roundel: "#0284c7" }
+]
+},
+
+// Cold War (Era 2)
+{
+id: "sabre", name: "F-86 Sabre", era: "Cold War", eraIndex: 2, cost: 2400, hp: 340, speed: 7.5, gunDmg: 60,
+style: "sabre", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "us", name: "United States (Korean War Yellow)", color: "#e2e8f0", trim: "#facc15", roundel: "#2563eb" },
+{ id: "ca", name: "Canada (RCAF Golden Hawks)", color: "#d97706", trim: "#dc2626", roundel: "#ef4444" },
+{ id: "jp", name: "Japan (JASDF Blue Impulse)", color: "#cbd5e1", trim: "#2563eb", roundel: "#dc2626" }
+]
+},
+{
+id: "phantom", name: "F-4 Phantom II", era: "Cold War", eraIndex: 2, cost: 3800, hp: 420, speed: 8.2, gunDmg: 72,
+style: "phantom", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "us", name: "United States (SEA Camouflage)", color: "#4b5320", trim: "#855829", roundel: "#2563eb" },
+{ id: "uk", name: "United Kingdom (RAF Camo Phantom)", color: "#475569", trim: "#38bdf8", roundel: "#dc2626" },
+{ id: "de", name: "West Germany (Luftwaffe Norm 72)", color: "#334155", trim: "#f97316", roundel: "#e2e8f0" }
+]
+},
+{
+id: "tomcat", name: "F-14 Tomcat", era: "Cold War", eraIndex: 2, cost: 4800, hp: 460, speed: 8.5, gunDmg: 78,
+style: "tomcat", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "us", name: "United States (Jolly Rogers VF-84)", color: "#94a3b8", trim: "#facc15", roundel: "#111827" },
+{ id: "ir", name: "Iran (IRIAF Asia Minor Camo)", color: "#927044", trim: "#365314", roundel: "#16a34a" }
+]
+},
+{
+id: "mig21", name: "MiG-21 Fishbed", era: "Cold War", eraIndex: 2, cost: 5200, hp: 410, speed: 8.6, gunDmg: 74,
+style: "mig21", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "su", name: "Soviet Union (VVS Silver Star)", color: "#cbd5e1", trim: "#dc2626", roundel: "#dc2626" },
+{ id: "dd", name: "East Germany (LSK/LV Camo)", color: "#4d533a", trim: "#dc2626", roundel: "#facc15" },
+{ id: "in", name: "India (IAF No. 28 First Supersonics)", color: "#64748b", trim: "#f97316", roundel: "#16a34a" }
+]
+},
+{
+id: "mirage", name: "Mirage III", era: "Cold War", eraIndex: 2, cost: 5600, hp: 430, speed: 8.7, gunDmg: 76,
+style: "mirage", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "fr", name: "France (Armée de l'Air Métal)", color: "#cbd5e1", trim: "#2563eb", roundel: "#dc2626" },
+{ id: "il", name: "Israel (IAF 101 Sqn Desert)", color: "#b48a4d", trim: "#3b82f6", roundel: "#2563eb" },
+{ id: "au", name: "Australia (RAAF Mirage IIIO)", color: "#475569", trim: "#facc15", roundel: "#dc2626" }
+]
+},
+
+// Modern (Era 3)
+{
+id: "viper", name: "F-16 Viper", era: "Modern", eraIndex: 3, cost: 6200, hp: 480, speed: 8.9, gunDmg: 84,
+style: "viper", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "us", name: "United States (USAF Tactical Grey)", color: "#64748b", trim: "#94a3b8", roundel: "#2563eb" },
+{ id: "pl", name: "Poland (Polish Air Force Tiger)", color: "#475569", trim: "#facc15", roundel: "#dc2626" },
+{ id: "nl", name: "Netherlands (RNLAF Orange Jumper)", color: "#334155", trim: "#f97316", roundel: "#dc2626" }
+]
+},
+{
+id: "raptor", name: "F-22 Raptor", era: "Modern", eraIndex: 3, cost: 7000, hp: 520, speed: 9.1, gunDmg: 92,
+style: "raptor", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "us", name: "United States (Air Combat Command)", color: "#334155", trim: "#00e5ff", roundel: "#64748b" }
+]
+},
+{
+id: "f35", name: "F-35 Lightning II", era: "Modern", eraIndex: 3, cost: 7800, hp: 550, speed: 9.2, gunDmg: 96,
+style: "f35", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "us", name: "United States (USAF/USMC Stealth)", color: "#475569", trim: "#38bdf8", roundel: "#64748b" },
+{ id: "uk", name: "United Kingdom (RAF / Royal Navy)", color: "#3b4759", trim: "#94a3b8", roundel: "#dc2626" },
+{ id: "jp", name: "Japan (JASDF 302nd TFS)", color: "#2d3748", trim: "#cbd5e1", roundel: "#dc2626" }
+]
+},
+{
+id: "typhoon", name: "Eurofighter Typhoon", era: "Modern", eraIndex: 3, cost: 8400, hp: 570, speed: 9.3, gunDmg: 100,
+style: "typhoon", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "uk", name: "United Kingdom (RAF No. 1 Sqn)", color: "#64748b", trim: "#38bdf8", roundel: "#dc2626" },
+{ id: "de", name: "Germany (Luftwaffe TLG 31)", color: "#475569", trim: "#facc15", roundel: "#e2e8f0" },
+{ id: "it", name: "Italy (Aeronautica Militare 4°)", color: "#526071", trim: "#22c55e", roundel: "#dc2626" }
+]
+},
+{
+id: "rafale", name: "Dassault Rafale", era: "Modern", eraIndex: 3, cost: 9100, hp: 590, speed: 9.4, gunDmg: 104,
+style: "rafale", bombs: true, rockets: true, missiles: true, boats: true,
+liveries: [
+{ id: "fr", name: "France (Armée de l'Air & Marine)", color: "#52627a", trim: "#38bdf8", roundel: "#dc2626" },
+{ id: "in", name: "India (IAF No. 17 Golden Arrows)", color: "#475569", trim: "#f97316", roundel: "#16a34a" },
+{ id: "eg", name: "Egypt (Egyptian Air Force)", color: "#5a6b82", trim: "#dc2626", roundel: "#facc15" }
+]
+}
+];
+
+// GRID COORDINATES FOR AIRCRAFT.PNG (PLAYER)
+const PLAYER_SPRITES = {
+sopwith: { r: 0, c: 0 }, se5a: { r: 0, c: 1 }, bristol: { r: 0, c: 2 }, spad: { r: 0, c: 3 }, nieuport: { r: 0, c: 4 },
+spitfire: { r: 1, c: 0 }, mustang: { r: 1, c: 1 }, corsair: { r: 1, c: 2 }, lightning: { r: 1, c: 3 }, hurricane: { r: 1, c: 4 },
+sabre: { r: 2, c: 0 }, phantom: { r: 2, c: 1 }, tomcat: { r: 2, c: 2 }, mig21: { r: 2, c: 3 }, mirage: { r: 2, c: 4 },
+viper: { r: 3, c: 0 }, f35: { r: 3, c: 1 }, raptor: { r: 3, c: 2 }, typhoon: { r: 3, c: 3 }, rafale: { r: 3, c: 4 }
+};
+
+// HISTORICAL RIVAL ENEMY ROSTER MATCHED TO ENEMY-AIRCRAFT.PNG (ROWS 0 TO 3)
+const ENEMY_ERAS = [
+// Era 0: WWI
+[
+{ name: "Fokker Dr.I", hp: 55, speed: 2.6, style: "fokker", row: 0, col: 0, rc: 30, color: "#b22222", trim: "#111827" },
+{ name: "Albatros D.Va", hp: 65, speed: 2.8, style: "albatros", row: 0, col: 1, rc: 38, color: "#5c4033", trim: "#facc15" },
+{ name: "Halberstadt CL.II", hp: 75, speed: 2.7, style: "halberstadt", row: 0, col: 2, rc: 42, color: "#4d7c0f", trim: "#1f2937" },
+{ name: "Pfalz D.XII", hp: 70, speed: 2.9, style: "pfalz", row: 0, col: 3, rc: 40, color: "#475569", trim: "#e2e8f0" },
+{ name: "Fokker D.VII", hp: 80, speed: 3.0, style: "d7", row: 0, col: 4, rc: 45, color: "#854d0e", trim: "#f87171" }
+],
+// Era 1: WWII
+[
+{ name: "Bf 109G Gustav", hp: 110, speed: 3.4, style: "bf109", row: 1, col: 0, rc: 65, color: "#4a5568", trim: "#facc15" },
+{ name: "Fw 190A Butcher", hp: 130, speed: 3.6, style: "fw190", row: 1, col: 1, rc: 75, color: "#64748b", trim: "#f97316" },
+{ name: "A6M5 Zero", hp: 95, speed: 4.0, style: "zero", row: 1, col: 2, rc: 70, color: "#d6d3d1", trim: "#dc2626" },
+{ name: "Ki-61 Hien", hp: 120, speed: 3.7, style: "ki61", row: 1, col: 3, rc: 80, color: "#57534e", trim: "#ef4444" },
+{ name: "Me 262 Schwalbe", hp: 150, speed: 4.3, style: "me262", row: 1, col: 4, rc: 90, color: "#334155", trim: "#38bdf8" }
+],
+// Era 2: Cold War
+[
+{ name: "MiG-15bis Fagot", hp: 180, speed: 4.4, style: "mig15", row: 2, col: 0, rc: 110, color: "#94a3b8", trim: "#ef4444" },
+{ name: "MiG-19 Farmer", hp: 200, speed: 4.7, style: "mig19", row: 2, col: 1, rc: 120, color: "#cbd5e1", trim: "#dc2626" },
+{ name: "MiG-21SM Fishbed", hp: 220, speed: 5.0, style: "mig21e", row: 2, col: 2, rc: 130, color: "#e2e8f0", trim: "#dc2626" },
+{ name: "Su-17 Fitter", hp: 235, speed: 4.8, style: "su17", row: 2, col: 3, rc: 135, color: "#475569", trim: "#facc15" },
+{ name: "Mi-24P Hind Gunship", hp: 260, speed: 2.8, style: "heli", row: 2, col: 4, isHeli: true, rc: 145, color: "#365314", trim: "#ef4444" }
+],
+// Era 3: Modern
+[
+{ name: "Su-27 Flanker", hp: 270, speed: 5.1, style: "su27", row: 3, col: 0, rc: 165, color: "#38bdf8", trim: "#cbd5e1" },
+{ name: "MiG-29 Fulcrum", hp: 260, speed: 5.2, style: "mig29", row: 3, col: 1, rc: 160, color: "#64748b", trim: "#93c5fd" },
+{ name: "Su-57 Felon", hp: 300, speed: 5.5, style: "su57", row: 3, col: 2, rc: 180, color: "#334155", trim: "#7dd3fc" },
+{ name: "J-20 Mighty Dragon", hp: 320, speed: 5.6, style: "j20", row: 3, col: 3, rc: 190, color: "#1e293b", trim: "#94a3b8" },
+{ name: "Ka-52 Alligator", hp: 340, speed: 3.2, style: "heli", row: 3, col: 4, isHeli: true, rc: 200, color: "#3f3f46", trim: "#ef4444" }
+]
+];
+
+// LOAD SPRITE IMAGES FROM GAME FOLDER
+const imgPlayer = new Image();
+imgPlayer.src = "aircraft.png";
+const imgEnemy = new Image();
+imgEnemy.src = "Enemy-Aircraft.png";
+const imgBoss = new Image();
+imgBoss.src ="boss-destroyer.png";
+
+function createDefaultState() {
+return {
+credits: 0,
+totalKills: 0,
+unlocked: ["sopwith"],
+equipped: "sopwith",
+liveries: { sopwith: "uk" },
+upgrades: { armor: 0, engine: 0, weapons: 0 },
+theme: "tactical",
+keybinds: { ...DEFAULT_KEYBINDS }
+};
+}
+
+function loadState() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (!raw) return createDefaultState();
+const parsed = JSON.parse(raw);
+const def = createDefaultState();
+return {
+...def,
+...parsed,
+liveries: { ...def.liveries, ...(parsed.liveries || {}) },
+upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+keybinds: { ...def.keybinds, ...(parsed.keybinds || {}) }
+};
+} catch (e) {
+return createDefaultState();
+}
+}
+
+let state = loadState();
+let listeningAction = null;
+let activeEraFilter = "ALL";
+
+function saveState() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getEquippedPlane() {
+return PLANES.find(p => p.id === state.equipped) || PLANES[0];
+}
+
+function getPlaneLivery(plane, liveryId) {
+const targetId = liveryId || (state.liveries && state.liveries[plane.id]) || plane.liveries[0].id;
+return plane.liveries.find(l => l.id === targetId) || plane.liveries[0];
+}
+
+function applyTheme(themeId) {
+state.theme = themeId;
+document.documentElement.setAttribute("data-theme", themeId);
+saveState();
+renderSettings();
+}
+
+function formatKeyCode(code) {
+if (!code) return "None";
+if (code === "Space") return "SPACE";
+if (code.startsWith("Key")) return code.slice(3);
+if (code.startsWith("Digit")) return code.slice(5);
+return code;
+}
+
+function getWeaponSummary(plane) {
+const list = ["Cannons"];
+if (plane.bombs) list.push("Bombs");
+if (plane.rockets) list.push("Rockets");
+if (plane.missiles) list.push("Lock-On Missiles & Flares");
+return list.join(", ");
+}
+
+function updateHeader() {
+document.getElementById("headerRc").textContent = Math.floor(state.credits).toLocaleString();
+}
+
+function addTestRc(amount) {
+state.credits += amount;
+saveState();
+updateHeader();
+renderHome();
+renderHangar();
+}
+
+function showScreen(name) {
+if (name !== "combat") stopCombatLoop();
+listeningAction = null;
+
+document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+document.querySelectorAll(".nav-btn").forEach(b => {
+b.classList.toggle("active", b.dataset.screen === name);
+});
+document.getElementById("screen-" + name).classList.add("active");
+
+updateHeader();
+if (name === "home") renderHome();
+if (name === "hangar") renderHangar();
+if (name === "settings") renderSettings();
+if (name === "combat") startCombat();
+}
+
+function renderHome() {
+const p = getEquippedPlane();
+const liv = getPlaneLivery(p);
+document.getElementById("homeEraTag").textContent = p.era;
+document.getElementById("homePlaneName").textContent = p.name;
+document.getElementById("homeLiveryName").textContent = liv.name;
+document.getElementById("homeRc").textContent = Math.floor(state.credits).toLocaleString() + " RC";
+document.getElementById("homeKills").textContent = state.totalKills.toLocaleString();
+document.getElementById("homeUnlocked").textContent = state.unlocked.length + " / " + PLANES.length;
+document.getElementById("homeWeapons").textContent = getWeaponSummary(p);
+updateHeader();
+
+const previewCanvas = document.getElementById("homePreviewCanvas");
+if (previewCanvas) {
+const pctx = previewCanvas.getContext("2d");
+pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+drawAircraftOn(pctx, 44, 16, 150, 46, liv.color, liv.trim, p.style, true, 0, liv.roundel, false);
+}
+}
+
+function filterEra(era) {
+activeEraFilter = era;
+document.querySelectorAll(".era-filter-btn").forEach(btn => {
+const isTarget = (era === "ALL" && btn.textContent.includes("All")) || btn.textContent === era;
+btn.classList.toggle("active", isTarget);
+});
+renderHangar();
+}
+
+function renderHangar() {
+const upGrid = document.getElementById("upgradeGrid");
+const upDefs = [
+{ key: "armor", title: "Reinforced Airframe", desc: "+30 Max HP per tier", base: 100 },
+{ key: "engine", title: "Turbine Tuning", desc: "+0.45 Airspeed per tier", base: 110 },
+{ key: "weapons", title: "Munitions Caliber", desc: "+20% Total Damage per tier", base: 130 }
+];
+
+upGrid.innerHTML = upDefs.map(u => {
+const lvl = state.upgrades[u.key] || 0;
+const cost = u.base * (lvl + 1);
+const maxed = lvl >= 5;
+const disabled = maxed || state.credits < cost ? "disabled" : "";
+return `
+<div class="card">
+<div class="era-tag">Tier ${lvl} / 5</div>
+<h3>${u.title}</h3>
+<p style="color:var(--muted); font-size:12px; margin-bottom:12px;">${u.desc}</p>
+<button class="btn" ${disabled} onclick="buyUpgrade('${u.key}', ${cost})">
+${maxed ? "Max Tier Reached" : "Upgrade (" + cost + " RC)"}
+</button>
+</div>
+`;
+}).join("");
+
+const filteredPlanes = activeEraFilter === "ALL"
+? PLANES
+: PLANES.filter(p => p.era === activeEraFilter);
+
+const grid = document.getElementById("techTreeGrid");
+grid.innerHTML = filteredPlanes.map(p => {
+const unlocked = state.unlocked.includes(p.id);
+const equipped = state.equipped === p.id;
+const activeLivery = getPlaneLivery(p);
+
+let btnHtml = "";
+if (equipped) {
+btnHtml = `<button class="btn btn-secondary" style="width:100%;" disabled>Active in Hangar</button>`;
+} else if (unlocked) {
+btnHtml = `<button class="btn" style="width:100%;" onclick="equipPlane('${p.id}')">Equip Aircraft</button>`;
+} else {
+const dis = state.credits < p.cost ? "disabled" : "";
+btnHtml = `<button class="btn" style="width:100%;" ${dis} onclick="buyPlane('${p.id}')">Research (${p.cost} RC)</button>`;
+}
+
+const liveryOptions = p.liveries.map(l => `
+<option value="${l.id}" ${l.id === activeLivery.id ? "selected" : ""}>${l.name}</option>
+`).join("");
+
+return `
+<div class="card ${equipped ? "equipped" : ""}">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<div class="era-tag">${p.era}</div>
+<span style="font-size:11px; color:var(--muted); font-weight:700;">${unlocked ? "RESEARCHED" : p.cost + " RC"}</span>
+</div>
+<h3>${p.name}</h3>
+<canvas id="prev_${p.id}" class="preview-box" width="248" height="78"></canvas>
+<div class="stat-row"><span>Airframe HP</span><span>${p.hp}</span></div>
+<div class="stat-row"><span>Speed</span><span>${p.speed}</span></div>
+<div class="stat-row"><span>Cannon Dmg</span><span>${p.gunDmg}</span></div>
+<div class="stat-row"><span>Weapons</span><span>${getWeaponSummary(p)}</span></div>
+
+<div class="livery-select-wrap">
+<label>Historical Livery</label>
+<select class="livery-select" ${!unlocked ? "disabled" : ""} onchange="changeLivery('${p.id}', this.value)">
+${liveryOptions}
+</select>
+</div>
+
+<div style="margin-top:14px;">${btnHtml}</div>
+</div>
+`;
+}).join("");
+
+filteredPlanes.forEach(p => {
+const cvs = document.getElementById(`prev_${p.id}`);
+if (cvs) {
+const c = cvs.getContext("2d");
+const liv = getPlaneLivery(p);
+c.clearRect(0, 0, cvs.width, cvs.height);
+drawAircraftOn(c, 44, 16, 150, 46, liv.color, liv.trim, p.style, true, 0, liv.roundel, false);
+}
+});
+
+updateHeader();
+}
+
+function changeLivery(planeId, liveryId) {
+if (!state.liveries) state.liveries = {};
+state.liveries[planeId] = liveryId;
+saveState();
+renderHangar();
+renderHome();
+}
+
+function buyUpgrade(key, cost) {
+if (state.upgrades[key] >= 5 || state.credits < cost) return;
+state.credits -= cost;
+state.upgrades[key]++;
+saveState();
+renderHangar();
+}
+
+function buyPlane(id) {
+const p = PLANES.find(x => x.id === id);
+if (!p || state.unlocked.includes(id) || state.credits < p.cost) return;
+state.credits -= p.cost;
+state.unlocked.push(id);
+state.equipped = id;
+if (!state.liveries[id]) state.liveries[id] = p.liveries[0].id;
+saveState();
+renderHangar();
+showAward(p);
+}
+
+function equipPlane(id) {
+if (!state.unlocked.includes(id)) return;
+state.equipped = id;
+saveState();
+renderHangar();
+renderHome();
+}
+
+function showAward(plane) {
+document.getElementById("awardTitle").textContent = plane.name + " Researched!";
+document.getElementById("awardSubtitle").textContent = `${plane.era} • Armed with: ${getWeaponSummary(plane)}`;
+document.getElementById("awardOverlay").classList.add("show");
+}
+
+function closeAward() {
+document.getElementById("awardOverlay").classList.remove("show");
+}
+
+function renderSettings() {
+const kbEl = document.getElementById("keybindList");
+kbEl.innerHTML = Object.keys(KEY_LABELS).map(action => {
+const isListening = listeningAction === action;
+const label = isListening ? "Press any key..." : formatKeyCode(state.keybinds[action]);
+return `
+<div class="keybind-row">
+<span>${KEY_LABELS[action]}</span>
+<button class="key-btn ${isListening ? "listening" : ""}" onclick="startRebind('${action}')">${label}</button>
+</div>
+`;
+}).join("");
+
+const themeEl = document.getElementById("themeGrid");
+themeEl.innerHTML = THEMES.map(t => `
+<button class="theme-card ${state.theme === t.id ? "active" : ""}" onclick="applyTheme('${t.id}')">
+<div style="font-weight:700; font-size:12px;">${t.name}</div>
+<div class="swatches">
+${t.colors.map(c => `<span class="swatch" style="background:${c}"></span>`).join("")}
+</div>
+</button>
+`).join("");
+}
+
+function startRebind(action) {
+listeningAction = action;
+renderSettings();
+}
+
+function resetAccount() {
+if (!confirm("Reset all Research Credits, aircraft unlocks, liveries, and settings back to original defaults?")) return;
+localStorage.removeItem(STORAGE_KEY);
+state = createDefaultState();
+listeningAction = null;
+applyTheme(state.theme);
+saveState();
+renderHome();
+renderHangar();
+renderSettings();
+alert("Account reset to default Tactical Stealth theme and Sopwith Camel.");
+}
+
+// ===== REALISTIC COMBAT ENGINE WITH BOSS & FLARES =====
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const SEA_Y = 440;
+
+let animId = null;
+let combatActive = false;
+let keysDown = {};
+let bgOffset = 0;
+let oceanTime = 0;
+let wave = 1;
+let runKills = 0;
+let runCredits = 0;
+let spawnTimer = 0;
+let boatTimer = 0;
+let screenShake = 0;
+let player = null;
+let bullets = [];
+let bombs = [];
+let rockets = [];
+let missiles = [];
+let flares = [];
+let enemies = [];
+let boats = [];
+let sinkingBoats = [];
+let enemyBullets = [];
+let fallingWrecks = [];
+let particles = [];
+let clouds = [];
+let boss = null;
+
+window.addEventListener("keydown", e => {
+if (listeningAction) {
+e.preventDefault();
+state.keybinds[listeningAction] = e.code;
+listeningAction = null;
+saveState();
+renderSettings();
+return;
+}
+if (combatActive && Object.values(state.keybinds).includes(e.code)) {
+e.preventDefault();
+}
+keysDown[e.code] = true;
+});
+
+window.addEventListener("keyup", e => {
+keysDown[e.code] = false;
+});
+
+function triggerScreenShake(intensity) {
+screenShake = Math.max(screenShake, intensity);
+}
+
+function updateControlsHint() {
+const k = state.keybinds;
+const p = getEquippedPlane();
+const parts = [
+`Climb/Dive: ${formatKeyCode(k.up)} / ${formatKeyCode(k.down)}`,
+`Throttle: ${formatKeyCode(k.left)} / ${formatKeyCode(k.right)}`,
+`Guns: ${formatKeyCode(k.fire)}`
+];
+if (p.bombs) parts.push(`Bomb: ${formatKeyCode(k.bomb)}`);
+if (p.rockets) parts.push(`Rockets: ${formatKeyCode(k.rocket)}`);
+if (p.missiles) {
+parts.push(`Missiles: ${formatKeyCode(k.missile)}`);
+parts.push(`Flares: ${formatKeyCode(k.flare)}`);
+}
+document.getElementById("controlsHint").textContent = parts.join("   |   ");
+}
+
+function startCombat() {
+stopCombatLoop();
+const p = getEquippedPlane();
+const liv = getPlaneLivery(p);
+const maxHp = p.hp + (state.upgrades.armor || 0) * 30;
+const speed = p.speed + (state.upgrades.engine || 0) * 0.45;
+const dmgMult = 1 + (state.upgrades.weapons || 0) * 0.2;
+
+player = {
+plane: p,
+livery: liv,
+x: 120,
+y: 200,
+w: 86,
+h: 38,
+hp: maxHp,
+maxHp: maxHp,
+speed: speed,
+dmgMult: dmgMult,
+pitch: 0,
+targetPitch: 0,
+gunCd: 0,
+bombCd: 0,
+rocketCd: 0,
+missileCd: 0,
+flareCd: 0,
+flaresLeft: p.missiles ? 6 : 0,
+maxFlares: p.missiles ? 6 : 0,
+invuln: 0
+};
+
+bullets = [];
+bombs = [];
+rockets = [];
+missiles = [];
+flares = [];
+enemies = [];
+boats = [];
+sinkingBoats = [];
+enemyBullets = [];
+fallingWrecks = [];
+particles = [];
+clouds = [];
+boss = null;
+screenShake = 0;
+
+// Realistic volumetric cloud clusters (multi-depth parallax)
+for (let i = 0; i < 14; i++) {
+const isFront = i % 2 === 0;
+clouds.push({
+x: Math.random() * canvas.width,
+y: 20 + Math.random() * 220,
+w: 120 + Math.random() * 160,
+h: 32 + Math.random() * 44,
+puffs: [
+{ ox: -35, oy: 6, r: 24 },
+{ ox: -12, oy: -8, r: 32 },
+{ ox: 15, oy: -4, r: 28 },
+{ ox: 38, oy: 8, r: 22 }
+],
+speed: isFront ? (0.9 + Math.random() * 0.7) : (0.4 + Math.random() * 0.4),
+alpha: isFront ? 0.38 : 0.22,
+isFront: isFront
+});
+}
+
+wave = 1;
+runKills = 0;
+runCredits = 0;
+spawnTimer = 25;
+boatTimer = 130;
+combatActive = true;
+document.getElementById("bossHud").classList.remove("active");
+document.getElementById("bossBanner").classList.remove("show");
+updateControlsHint();
+updateHud();
+combatLoop();
+}
+
+function stopCombatLoop() {
+combatActive = false;
+if (animId) {
+cancelAnimationFrame(animId);
+animId = null;
+}
+document.body.classList.remove("screen-shaking");
+document.body.style.removeProperty("--shake-x");
+document.body.style.removeProperty("--shake-y");
+}
+
+function endCombatEarly() {
+saveState();
+stopCombatLoop();
+showScreen("home");
+}
+
+function spawnEnemy() {
+if (boss) return; // Halt standard enemy waves during Dreadnought Boss
+const eraPool = ENEMY_ERAS[player.plane.eraIndex] || ENEMY_ERAS[0];
+const tpl = eraPool[Math.floor(Math.random() * eraPool.length)];
+const scale = 1 + (wave - 1) * 0.15;
+const pattern = Math.random() < 0.72 ? "track" : "patrol";
+enemies.push({
+name: tpl.name,
+x: canvas.width + 50,
+y: 45 + Math.random() * (SEA_Y - 140),
+w: tpl.isHeli ? 88 : 80,
+h: tpl.isHeli ? 38 : 32,
+hp: Math.round(tpl.hp * scale),
+maxHp: Math.round(tpl.hp * scale),
+speed: tpl.speed + Math.min(1.8, wave * 0.12),
+color: tpl.color,
+trim: tpl.trim,
+style: tpl.style,
+row: tpl.row,
+col: tpl.col,
+isHeli: !!tpl.isHeli,
+rc: tpl.rc,
+pattern: pattern,
+pitch: 0,
+targetPitch: 0,
+wavePhase: Math.random() * Math.PI * 2,
+fireCd: 45 + Math.floor(Math.random() * 40)
+});
+}
+
+function spawnBoat() {
+if (boss || !player.plane.boats) return;
+const scale = 1 + player.plane.eraIndex * 0.55;
+const isDestroyer = Math.random() < 0.44;
+
+if (isDestroyer) {
+boats.push({
+kind: "destroyer",
+name: "Fleet Destroyer",
+x: canvas.width + 80,
+y: SEA_Y - 24,
+baseY: SEA_Y - 24,
+w: 144,
+h: 36,
+hp: Math.round(180 * scale),
+maxHp: Math.round(180 * scale),
+speed: 0.85,
+rc: Math.round(95 * scale),
+fireCd: 85,
+maxFireCd: 95,
+dualTurret: true,
+bobOffset: Math.random() * Math.PI * 2,
+pitchAngle: 0
+});
+} else {
+boats.push({
+kind: "patrol",
+name: "Patrol Flak Boat",
+x: canvas.width + 40,
+y: SEA_Y - 18,
+baseY: SEA_Y - 18,
+w: 92,
+h: 26,
+hp: Math.round(85 * scale),
+maxHp: Math.round(85 * scale),
+speed: 1.35,
+rc: Math.round(50 * scale),
+fireCd: 60,
+maxFireCd: 65,
+dualTurret: false,
+bobOffset: Math.random() * Math.PI * 2,
+pitchAngle: 0
+});
+}
+}
+
+function spawnBoss() {
+enemies = [];
+boss = {
+name: "Dreadnought Destroyer",
+x: canvas.width + 120,
+targetX: canvas.width - 340,
+y: SEA_Y - 48,
+w: 320,
+h: 88,
+hp: 2400,
+maxHp: 2400,
+speed: 0.95,
+state: "firing", // firing | reloading
+timer: 240, // 4s fire phase
+reloadDuration: 300, // 5s reload phase (60 ticks * 5)
+cramCd: 0,
+missileCd: 70,
+pitchAngle: 0
+};
+document.getElementById("bossHud").classList.add("active");
+document.getElementById("bossBanner").classList.remove("show");
+triggerScreenShake(12);
+}
+
+// MULTI-STAGE SINKING SHIP ANIMATION
+function sinkShip(ship) {
+// Giant explosion on ship deck
+spawnParticles(ship.x + ship.w * 0.5, ship.y + ship.h * 0.4, 48, ["#ff4757", "#ffa502", "#fde047", "#1e293b", "#ffffff"], 2.2);
+triggerScreenShake(10);
+sinkingBoats.push({
+kind: ship.kind,
+name: ship.name,
+x: ship.x,
+y: ship.y,
+w: ship.w,
+h: ship.h,
+pitchAngle: ship.pitchAngle || 0,
+tilt: 0,
+sinkSpeed: 0.38,
+rotSpeed: 0.007, // tilts stern-first down
+smokeTimer: 0,
+isBoss: !!ship.isBoss
+});
+}
+
+function spawnParticles(x, y, count, colors, speedScale) {
+for (let i = 0; i < count; i++) {
+const ang = Math.random() * Math.PI * 2;
+const spd = (1.2 + Math.random() * 4.4) * (speedScale || 1);
+particles.push({
+x: x,
+y: y,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd,
+size: 4 + Math.random() * 7,
+life: 25 + Math.floor(Math.random() * 32),
+maxLife: 57,
+color: colors[Math.floor(Math.random() * colors.length)],
+gravity: 0.06
+});
+}
+}
+
+function spawnSplash(x, y) {
+for (let i = 0; i < 28; i++) {
+particles.push({
+x: x + (Math.random() - 0.5) * 36,
+y: y,
+vx: (Math.random() - 0.5) * 5.4,
+vy: -(3.2 + Math.random() * 5.2),
+size: 4 + Math.random() * 6,
+life: 26 + Math.floor(Math.random() * 20),
+maxLife: 46,
+color: i % 2 === 0 ? "#e0f2fe" : "#38bdf8",
+gravity: 0.22
+});
+}
+}
+
+function hitBox(a, b) {
+return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function getBombImpact() {
+let bx = player.x + player.w * 0.45;
+let by = player.y + player.h * 0.78;
+let vx = 3.2;
+let vy = 0.6;
+const pts = [];
+for (let i = 0; i < 95 && by < SEA_Y; i++) {
+bx += vx;
+vy += 0.22;
+by += vy;
+if (i % 5 === 0) pts.push({ x: bx, y: by });
+}
+return { x: bx, y: SEA_Y, pts: pts };
+}
+
+function findMissileTarget() {
+if (boss && boss.hp > 0) return boss;
+let best = null;
+let bestDist = Infinity;
+enemies.forEach(e => {
+if (e.x < player.x - 30) return;
+const d = Math.hypot(e.x - player.x, e.y - player.y);
+if (d < bestDist) { bestDist = d; best = e; }
+});
+if (!best) {
+boats.forEach(b => {
+if (b.x < player.x - 30) return;
+const d = Math.hypot(b.x - player.x, b.y - player.y);
+if (d < bestDist) { bestDist = d; best = b; }
+});
+}
+return best;
+}
+
+function damagePlayer(amount) {
+if (!player || player.invuln > 0) return;
+player.hp -= amount;
+player.invuln = 26;
+triggerScreenShake(7);
+spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 12, ["#f97316", "#facc15", "#ef4444"], 1.1);
+if (player.hp <= 0) {
+player.hp = 0;
+triggerScreenShake(18);
+spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 45, ["#ff4757", "#ffa502", "#ffffff", "#1e293b"], 2.0);
+saveState();
+stopCombatLoop();
+updateHud();
+setTimeout(() => {
+alert("Shot down! Earned " + runCredits + " RC and " + runKills + " kills this sortie.");
+showScreen("hangar");
+}, 450);
+}
+}
+
+// RENDERING AIRCRAFT (SPRITES WITH TINT & ROUNDEL OVERLAYS + VECTOR FALLBACK)
+// Offscreen canvas that automatically removes white background from Enemy-Aircraft.png
+const enemyCleanCanvas = document.createElement("canvas");
+const enemyCleanCtx = enemyCleanCanvas.getContext("2d");
+let enemyCleanReady = false;
+
+function prepEnemySpriteSheet() {
+if (!imgEnemy.complete || imgEnemy.naturalWidth === 0 || enemyCleanReady) return;
+enemyCleanCanvas.width = imgEnemy.naturalWidth;
+enemyCleanCanvas.height = imgEnemy.naturalHeight;
+enemyCleanCtx.drawImage(imgEnemy, 0, 0);
+
+try {
+const imgData = enemyCleanCtx.getImageData(0, 0, enemyCleanCanvas.width, enemyCleanCanvas.height);
+const data = imgData.data;
+// Turn pure white and near-white pixels transparent
+for (let i = 0; i < data.length; i += 4) {
+if (data[i] > 230 && data[i + 1] > 230 && data[i + 2] > 230) {
+data[i + 3] = 0;
+}
+}
+enemyCleanCtx.putImageData(imgData, 0, 0);
+enemyCleanReady = true;
+} catch (e) {
+enemyCleanReady = true;
+}
+}
+imgEnemy.onload = prepEnemySpriteSheet;
+
+function drawAircraftOn(ctxTarget, x, y, w, h, color, trim, style, facingRight, pitch, roundelColor, isEnemy) {
+ctxTarget.save();
+ctxTarget.translate(x + w / 2, y + h / 2);
+
+// Only player planes rotate pitch directly; enemies fly nose-left
+if (!isEnemy) {
+// Player plane naturally faces right in aircraft.png
+if (!facingRight) ctxTarget.scale(-1, 1);
+ctxTarget.rotate(pitch || 0);
+} else {
+// Enemies in Enemy-Aircraft.png ALREADY point left!
+// If facingRight is true, we flip to right; otherwise leave pointing left
+if (facingRight) ctxTarget.scale(-1, 1);
+ctxTarget.rotate(-(pitch || 0));
+}
+
+let drawnFromSprite = false;
+
+// 1. Enemy Aircraft: sliced with padding so neighboring planes never bleed in
+if (isEnemy && imgEnemy.complete && imgEnemy.naturalWidth > 0) {
+const pool = ENEMY_ERAS[player ? player.plane.eraIndex : 0];
+const match = pool.find(e => e.style === style) || pool[0];
+
+const colW = imgEnemy.naturalWidth / 5;
+const rowH = imgEnemy.naturalHeight / 4;
+
+// 6% inward margin to eliminate trailing tails/wings from neighboring grid cells
+const padX = colW * 0.06;
+const padY = rowH * 0.08;
+
+const sx = match.col * colW + padX;
+const sy = match.row * rowH + padY;
+const sw = colW - padX * 2;
+const sh = rowH - padY * 2;
+
+ctxTarget.drawImage(imgEnemy, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+drawnFromSprite = true;
+}
+// 2. Player Aircraft: sliced cleanly from aircraft.png (no circular logo)
+else if (!isEnemy && imgPlayer.complete && imgPlayer.naturalWidth > 0 && PLAYER_SPRITES[style]) {
+const s = PLAYER_SPRITES[style];
+
+const colW = imgPlayer.naturalWidth / 5;
+const rowH = imgPlayer.naturalHeight / 4;
+
+const padX = colW * 0.05;
+const padY = rowH * 0.08;
+
+const sx = s.c * colW + padX;
+const sy = s.r * rowH + padY;
+const sw = colW - padX * 2;
+const sh = rowH - padY * 2;
+
+ctxTarget.drawImage(imgPlayer, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+drawnFromSprite = true;
+}
+
+// 3. Fallback vector shape (only if images are missing)
+if (!drawnFromSprite) {
+const c1 = color || "#64748b";
+const c2 = trim || "#eab308";
+ctxTarget.strokeStyle = "rgba(0,0,0,0.55)";
+ctxTarget.lineWidth = 1.3;
+ctxTarget.fillStyle = c1;
+ctxTarget.beginPath();
+ctxTarget.moveTo(-w * 0.46, -h * 0.12);
+ctxTarget.lineTo(w * 0.2, -h * 0.16);
+ctxTarget.lineTo(w * 0.5, 0);
+ctxTarget.lineTo(w * 0.18, h * 0.16);
+ctxTarget.lineTo(-w * 0.46, h * 0.14);
+ctxTarget.closePath();
+ctxTarget.fill();
+ctxTarget.stroke();
+
+ctxTarget.fillStyle = c2;
+ctxTarget.fillRect(-w * 0.48, -h * 0.44, 8, h * 0.32);
+ctxTarget.fillRect(-w * 0.18, h * 0.04, w * 0.32, 5);
+}
+
+ctxTarget.restore();
+}
+
+function drawAircraft(x, y, w, h, color, trim, style, facingRight, pitch, roundelColor, isEnemy) {
+drawAircraftOn(ctx, x, y, w, h, color, trim, style, facingRight, pitch, roundelColor, isEnemy);
+}
+
+// ===== COMBAT RENDER PIPELINE =====
+function drawCombat() {
+ctx.save();
+
+// Apply Screen Shake to Canvas + Global Website Body
+if (screenShake > 0) {
+const sx = (Math.random() - 0.5) * screenShake * 2.2;
+const sy = (Math.random() - 0.5) * screenShake * 2.2;
+ctx.translate(sx, sy);
+document.body.classList.add("screen-shaking");
+document.body.style.setProperty("--shake-x", `${sx * 0.65}px`);
+document.body.style.setProperty("--shake-y", `${sy * 0.65}px`);
+screenShake *= 0.88;
+if (screenShake < 0.4) {
+screenShake = 0;
+document.body.classList.remove("screen-shaking");
+document.body.style.removeProperty("--shake-x");
+document.body.style.removeProperty("--shake-y");
+}
+}
+
+ctx.clearRect(-20, -20, canvas.width + 40, canvas.height + 40);
+
+// 1. SKY BACKGROUND WITH ATMOSPHERIC HAZE GRADIENT
+const skyGrad = ctx.createLinearGradient(0, 0, 0, SEA_Y);
+skyGrad.addColorStop(0, getComputedStyle(document.documentElement).getPropertyValue("--sky-top").trim() || "#081a33");
+skyGrad.addColorStop(0.55, getComputedStyle(document.documentElement).getPropertyValue("--sky-mid").trim() || "#1b4977");
+skyGrad.addColorStop(1, getComputedStyle(document.documentElement).getPropertyValue("--sky-bot").trim() || "#5b93c4");
+ctx.fillStyle = skyGrad;
+ctx.fillRect(0, 0, canvas.width, SEA_Y);
+
+// 2. REALISTIC VOLUMETRIC MULTI-DEPTH CLOUDS
+clouds.forEach(c => {
+ctx.save();
+ctx.translate(c.x, c.y);
+
+// Darker underside shade
+ctx.fillStyle = `rgba(180, 205, 230, ${c.alpha * 0.6})`;
+c.puffs.forEach(p => {
+ctx.beginPath();
+ctx.arc(p.ox, p.oy + 4, p.r * 1.05, 0, Math.PI * 2);
+ctx.fill();
+});
+
+// Sunlit bright cloud body
+ctx.fillStyle = `rgba(248, 252, 255, ${c.alpha})`;
+c.puffs.forEach(p => {
+ctx.beginPath();
+ctx.arc(p.ox, p.oy, p.r, 0, Math.PI * 2);
+ctx.fill();
+});
+
+// Top soft silver highlight
+ctx.fillStyle = `rgba(255, 255, 255, ${c.alpha * 0.75})`;
+c.puffs.forEach(p => {
+ctx.beginPath();
+ctx.arc(p.ox - 2, p.oy - 4, p.r * 0.65, 0, Math.PI * 2);
+ctx.fill();
+});
+
+ctx.restore();
+});
+
+// 3. LIVING OCEAN: MULTI-DEPTH SWELLS & BREAKING FOAM CRESTS
+const seaDeep = getComputedStyle(document.documentElement).getPropertyValue("--sea-deep").trim() || "#022038";
+const seaMid = getComputedStyle(document.documentElement).getPropertyValue("--sea-mid").trim() || "#05416b";
+const seaWave = getComputedStyle(document.documentElement).getPropertyValue("--sea-wave").trim() || "#38bdf8";
+const seaFoam = getComputedStyle(document.documentElement).getPropertyValue("--sea-foam").trim() || "#e0f2fe";
+
+const oceanGrad = ctx.createLinearGradient(0, SEA_Y, 0, canvas.height);
+oceanGrad.addColorStop(0, seaMid);
+oceanGrad.addColorStop(0.35, seaDeep);
+oceanGrad.addColorStop(1, "#011220");
+ctx.fillStyle = oceanGrad;
+ctx.fillRect(0, SEA_Y, canvas.width, canvas.height - SEA_Y);
+
+// Background deep rolling wave swell
+ctx.fillStyle = "rgba(5, 65, 107, 0.45)";
+ctx.beginPath();
+ctx.moveTo(0, canvas.height);
+for (let x = 0; x <= canvas.width; x += 16) {
+const wy = SEA_Y - 2 + Math.sin((x + oceanTime * 28) * 0.018) * 6;
+ctx.lineTo(x, wy);
+}
+ctx.lineTo(canvas.width, canvas.height);
+ctx.closePath();
+ctx.fill();
+
+// Foreground primary ocean wave line
+ctx.strokeStyle = seaWave;
+ctx.lineWidth = 2.6;
+ctx.beginPath();
+for (let x = 0; x <= canvas.width; x += 10) {
+const wy = SEA_Y + Math.sin((x + oceanTime * 45) * 0.024) * 4.8 + Math.cos((x - oceanTime * 30) * 0.016) * 3.2;
+if (x === 0) ctx.moveTo(x, wy);
+else ctx.lineTo(x, wy);
+}
+ctx.stroke();
+
+// Animated whitecap foam crests
+ctx.fillStyle = seaFoam;
+for (let x = 12; x < canvas.width; x += 48) {
+const fx = (x - (oceanTime * 36) % canvas.width + canvas.width) % canvas.width;
+const fy = SEA_Y + Math.sin((fx + oceanTime * 45) * 0.024) * 4.8 + Math.cos((fx - oceanTime * 30) * 0.016) * 3.2;
+ctx.beginPath();
+ctx.ellipse(fx, fy - 1.2, 11, 2.5, 0, 0, Math.PI * 2);
+ctx.fill();
+}
+
+// 4. SINKING SHIPS (STERN DOWN TILT INTO WATER + THICK SMOKE CASCADES)
+sinkingBoats.forEach(s => {
+ctx.save();
+ctx.translate(s.x + s.w * 0.5, s.y + s.h * 0.5);
+ctx.rotate(s.pitchAngle + s.tilt);
+
+// Billowing dark smoke and fire plumes while plunging
+ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+ctx.beginPath(); ctx.arc(-s.w * 0.1, -s.h * 0.4, 16 + Math.random() * 8, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "rgba(239, 68, 68, 0.85)";
+ctx.beginPath(); ctx.arc(-s.w * 0.08, -s.h * 0.35, 9 + Math.random() * 4, 0, Math.PI * 2); ctx.fill();
+
+if (s.isBoss && imgBoss.complete && imgBoss.naturalWidth > 0) {
+ctx.drawImage(imgBoss, -s.w * 0.5, -s.h * 0.5, s.w, s.h);
+} else {
+ctx.fillStyle = "#1e293b";
+ctx.beginPath();
+ctx.moveTo(-s.w * 0.48, s.h * 0.35);
+ctx.lineTo(s.w * 0.42, s.h * 0.35);
+ctx.lineTo(s.w * 0.5, -s.h * 0.08);
+ctx.lineTo(-s.w * 0.44, -s.h * 0.12);
+ctx.closePath();
+ctx.fill();
+}
+ctx.restore();
+});
+
+// 5. ACTIVE NAVAL SHIPS (BUOYANT ROCKING)
+boats.forEach(b => {
+ctx.save();
+const waveY = SEA_Y + Math.sin((b.x + oceanTime * 45) * 0.024) * 4.8 + Math.cos((b.x - oceanTime * 30) * 0.016) * 3.2;
+const waveYNext = SEA_Y + Math.sin((b.x + 22 + oceanTime * 45) * 0.024) * 4.8 + Math.cos((b.x + 22 - oceanTime * 30) * 0.016) * 3.2;
+b.pitchAngle = Math.atan2(waveYNext - waveY, 22) * 0.65;
+b.y = waveY - b.h * 0.62;
+
+ctx.translate(b.x + b.w * 0.5, b.y + b.h * 0.5);
+ctx.rotate(b.pitchAngle);
+
+if (b.kind === "destroyer") {
+ctx.fillStyle = "#334155";
+ctx.beginPath();
+ctx.moveTo(-b.w * 0.48, b.h * 0.35);
+ctx.lineTo(b.w * 0.42, b.h * 0.35);
+ctx.lineTo(b.w * 0.5, -b.h * 0.08);
+ctx.lineTo(-b.w * 0.44, -b.h * 0.12);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = "#1e293b";
+ctx.stroke();
+
+ctx.fillStyle = "#475569";
+ctx.fillRect(-b.w * 0.22, -b.h * 0.44, b.w * 0.42, b.h * 0.36);
+ctx.fillStyle = "#64748b";
+ctx.fillRect(-b.w * 0.12, -b.h * 0.66, b.w * 0.22, b.h * 0.24);
+ctx.fillStyle = "#0f172a";
+ctx.fillRect(-b.w * 0.02, -b.h * 0.84, 3.5, b.h * 0.22);
+
+// Dual tracking turrets
+ctx.fillStyle = "#1e293b";
+ctx.fillRect(b.w * 0.18, -b.h * 0.3, 14, 8);
+ctx.fillRect(-b.w * 0.34, -b.h * 0.3, 14, 8);
+ctx.fillStyle = "#020617";
+ctx.fillRect(b.w * 0.14, -b.h * 0.26, -16, 3.2);
+ctx.fillRect(-b.w * 0.38, -b.h * 0.26, -16, 3.2);
+} else {
+ctx.fillStyle = "#475569";
+ctx.beginPath();
+ctx.moveTo(-b.w * 0.46, b.h * 0.34);
+ctx.lineTo(b.w * 0.4, b.h * 0.34);
+ctx.lineTo(b.w * 0.48, -b.h * 0.08);
+ctx.lineTo(-b.w * 0.42, -b.h * 0.12);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = "#1e293b";
+ctx.stroke();
+
+ctx.fillStyle = "#64748b";
+ctx.fillRect(-b.w * 0.15, -b.h * 0.44, b.w * 0.32, b.h * 0.34);
+ctx.fillStyle = "#1e293b";
+ctx.beginPath(); ctx.arc(b.w * 0.18, -b.h * 0.2, 6, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#020617";
+ctx.fillRect(b.w * 0.14, -b.h * 0.24, -14, 3);
+}
+
+const hpRatio = Math.max(0, b.hp / b.maxHp);
+ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+ctx.fillRect(-26, -b.h * 0.78, 52, 5.5);
+ctx.fillStyle = hpRatio > 0.45 ? "#22c55e" : "#ef4444";
+ctx.fillRect(-25, -b.h * 0.75, 50 * hpRatio, 3.5);
+
+ctx.restore();
+});
+
+// 6. DREADNOUGHT DESTROYER BOSS BATTLE
+if (boss) {
+ctx.save();
+const bWaveY = SEA_Y + Math.sin((boss.x + oceanTime * 45) * 0.024) * 4.8 + Math.cos((boss.x - oceanTime * 30) * 0.016) * 3.2;
+boss.y = bWaveY - boss.h * 0.65;
+ctx.translate(boss.x + boss.w * 0.5, boss.y + boss.h * 0.5);
+
+// Draw Boss Sprite or Procedural Armored Warship
+if (imgBoss.complete && imgBoss.naturalWidth > 0) {
+ctx.drawImage(imgBoss, -boss.w * 0.5, -boss.h * 0.5, boss.w, boss.h);
+} else {
+ctx.fillStyle = "#1e293b";
+ctx.beginPath();
+ctx.moveTo(-boss.w * 0.48, boss.h * 0.35);
+ctx.lineTo(boss.w * 0.46, boss.h * 0.35);
+ctx.lineTo(boss.w * 0.5, -boss.h * 0.1);
+ctx.lineTo(-boss.w * 0.46, -boss.h * 0.15);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = "#0f172a";
+ctx.stroke();
+
+ctx.fillStyle = "#334155";
+ctx.fillRect(-boss.w * 0.28, -boss.h * 0.48, boss.w * 0.52, boss.h * 0.38);
+ctx.fillStyle = "#475569";
+ctx.fillRect(-boss.w * 0.16, -boss.h * 0.75, boss.w * 0.28, boss.h * 0.28);
+ctx.fillStyle = "#020617";
+ctx.fillRect(-boss.w * 0.04, -boss.h * 0.95, 4, boss.h * 0.25);
+}
+
+// C-RAM Rotary Gatling CIWS (Animated Muzzle Flash)
+const cramX = -boss.w * 0.24;
+const cramY = -boss.h * 0.46;
+ctx.fillStyle = "#0f172a";
+ctx.fillRect(cramX - 6, cramY - 8, 14, 16);
+ctx.fillStyle = "#38bdf8";
+ctx.fillRect(cramX - 16, cramY - 3, 12, 6);
+
+if (boss.state === "firing") {
+// High-velocity C-RAM muzzle flare
+ctx.fillStyle = Math.random() < 0.5 ? "#fde047" : "#ff4757";
+ctx.beginPath();
+ctx.arc(cramX - 22, cramY, 8 + Math.random() * 6, 0, Math.PI * 2);
+ctx.fill();
+}
+
+ctx.restore();
+}
+
+// 7. PREDICTIVE BOMB AIMING SIGHT
+if (player && player.plane.bombs) {
+const impact = getBombImpact();
+ctx.strokeStyle = "rgba(0, 229, 255, 0.45)";
+ctx.setLineDash([4, 4]);
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+ctx.moveTo(player.x + player.w * 0.45, player.y + player.h * 0.78);
+impact.pts.forEach(p => ctx.lineTo(p.x, p.y));
+ctx.stroke();
+ctx.setLineDash([]);
+
+ctx.strokeStyle = "#00e5ff";
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.ellipse(impact.x, impact.y, 14, 6, 0, 0, Math.PI * 2);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(impact.x - 20, impact.y); ctx.lineTo(impact.x + 20, impact.y);
+ctx.moveTo(impact.x, impact.y - 8); ctx.lineTo(impact.x, impact.y + 8);
+ctx.stroke();
+}
+
+// 8. DROPPED BOMBS
+bombs.forEach(b => {
+ctx.save();
+ctx.translate(b.x, b.y);
+ctx.rotate(Math.atan2(b.vy, b.vx));
+ctx.fillStyle = "#1e293b";
+ctx.beginPath(); ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#facc15";
+ctx.fillRect(-8, -4, 3, 8);
+ctx.restore();
+});
+
+// 9. PRIMARY CANNON ROUNDS
+bullets.forEach(b => {
+ctx.fillStyle = "#fde047";
+ctx.fillRect(b.x, b.y - 1.5, b.len || 14, 3);
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(b.x + (b.len || 14) - 4, b.y - 1, 4, 2);
+});
+
+// 10. UNGUIDED ROCKETS
+rockets.forEach(r => {
+ctx.fillStyle = "#e2e8f0";
+ctx.fillRect(r.x, r.y - 2, 16, 4);
+ctx.fillStyle = "#ef4444";
+ctx.beginPath();
+ctx.moveTo(r.x + 16, r.y - 2); ctx.lineTo(r.x + 21, r.y); ctx.lineTo(r.x + 16, r.y + 2);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = "rgba(203, 213, 225, 0.65)";
+ctx.beginPath(); ctx.arc(r.x - 3, r.y, 3 + Math.random() * 2, 0, Math.PI * 2); ctx.fill();
+});
+
+// 11. GUIDED HEAT-SEEKING MISSILES
+missiles.forEach(m => {
+ctx.save();
+ctx.translate(m.x, m.y);
+ctx.rotate(m.angle);
+ctx.fillStyle = "#f8fafc";
+ctx.fillRect(-10, -2.5, 20, 5);
+ctx.fillStyle = "#ef4444";
+ctx.beginPath();
+ctx.moveTo(10, -2.5); ctx.lineTo(15, 0); ctx.lineTo(10, 2.5);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = "#38bdf8";
+ctx.fillRect(-8, -5, 4, 10);
+ctx.restore();
+});
+
+// 12. DEFENSIVE COUNTERMEASURE FLARES (BURNING SPARKS & SMOKE)
+flares.forEach(f => {
+ctx.fillStyle = "#ffffff";
+ctx.beginPath(); ctx.arc(f.x, f.y, 3.5, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#fb923c";
+ctx.beginPath(); ctx.arc(f.x, f.y, 6.5, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "rgba(248, 250, 252, 0.45)";
+ctx.beginPath(); ctx.arc(f.x + 6, f.y - 2, 5 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+});
+
+// 13. ENEMY BULLETS, C-RAM TRACERS & ENEMY MISSILES
+enemyBullets.forEach(b => {
+ctx.save();
+ctx.translate(b.x, b.y);
+ctx.rotate(b.angle || 0);
+
+if (b.isCram) {
+// Rapid-fire yellow/red CIWS tracer stream
+ctx.fillStyle = "#fde047";
+ctx.fillRect(-10, -1.8, 20, 3.6);
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(6, -1, 4, 2);
+} else if (b.isMissile) {
+// Homing enemy missile
+ctx.fillStyle = "#e2e8f0";
+ctx.fillRect(-8, -2.5, 16, 5);
+ctx.fillStyle = "#ef4444";
+ctx.beginPath();
+ctx.moveTo(8, -2.5); ctx.lineTo(13, 0); ctx.lineTo(8, 2.5);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = "rgba(255, 71, 87, 0.55)";
+ctx.beginPath(); ctx.arc(-11, 0, 4, 0, Math.PI * 2); ctx.fill();
+} else {
+ctx.fillStyle = "#ff4757";
+ctx.fillRect(-6, -1.5, 12, 3);
+}
+ctx.restore();
+});
+
+// 14. FALLING ENEMY WRECKS (SMOKING DOWN TO OCEAN)
+fallingWrecks.forEach(w => {
+ctx.save();
+ctx.translate(w.x + w.w * 0.5, w.y + w.h * 0.5);
+ctx.rotate(w.rot);
+drawAircraftOn(
+ctx,
+-w.w * 0.5,
+-w.h * 0.5,
+w.w,
+w.h,
+"#1e293b",
+"#0f172a",
+w.style,
+w.facingRight,
+0,
+"#ef4444",
+true
+);
+ctx.restore();
+
+ctx.fillStyle = "rgba(30, 41, 59, 0.75)";
+ctx.beginPath(); ctx.arc(w.x + w.w * 0.5, w.y + w.h * 0.5, 7 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
+});
+
+// 15. ENEMY AIRCRAFT (SPAWNED FROM ENEMY-AIRCRAFT.PNG)
+enemies.forEach(e => {
+drawAircraftOn(
+ctx,
+e.x,
+e.y,
+e.w,
+e.h,
+e.color,
+e.trim,
+e.style,
+false,
+e.pitch || 0,
+e.trim,
+true
+);
+
+const hpR = Math.max(0, e.hp / e.maxHp);
+ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+ctx.fillRect(e.x + e.w * 0.15, e.y - 9, e.w * 0.7, 4.5);
+ctx.fillStyle = hpR > 0.4 ? "#ef4444" : "#f97316";
+ctx.fillRect(e.x + e.w * 0.15 + 0.5, e.y - 8.5, (e.w * 0.7 - 1) * hpR, 3);
+});
+
+// 16. ACTIVE PLAYER AIRCRAFT (FROM AIRCRAFT.PNG)
+if (player) {
+if (player.invuln <= 0 || Math.floor(player.invuln / 3) % 2 === 0) {
+const liv = player.livery || getPlaneLivery(player.plane);
+drawAircraftOn(
+ctx,
+player.x,
+player.y,
+player.w,
+player.h,
+liv.color,
+liv.trim,
+player.plane.style,
+true,
+player.pitch,
+liv.roundel,
+false
+);
+}
+}
+
+// 17. EXPLOSIONS, FLAK BURSTS & WATER SPLASH PARTICLES
+particles.forEach(p => {
+const alpha = Math.max(0, p.life / p.maxLife);
+ctx.fillStyle = p.color;
+ctx.globalAlpha = alpha;
+ctx.beginPath();
+ctx.arc(p.x, p.y, p.size * (0.6 + (1 - alpha) * 0.8), 0, Math.PI * 2);
+ctx.fill();
+ctx.globalAlpha = 1.0;
+});
+
+ctx.restore();
+}
+
+function updateHud() {
+if (!player) return;
+document.getElementById("hudPlane").textContent = "Plane: " + player.plane.name;
+document.getElementById("hudHp").textContent = "HP: " + Math.max(0, Math.round(player.hp)) + " / " + player.maxHp;
+document.getElementById("hudWave").textContent = boss ? "Wave: BOSS" : "Wave: " + wave;
+document.getElementById("hudKills").textContent = "Kills: " + runKills;
+document.getElementById("hudRunRc").textContent = "Sortie: " + Math.floor(runCredits).toLocaleString() + " RC";
+document.getElementById("hudFlares").textContent = player.plane.missiles
+? `Flares: ${player.flaresLeft} / ${player.maxFlares}`
+: "Flares: N/A";
+
+if (boss) {
+const bRatio = Math.max(0, boss.hp / boss.maxHp);
+document.getElementById("bossHpFill").style.width = `${bRatio * 100}%`;
+document.getElementById("bossHpText").textContent = `${Math.max(0, Math.round(boss.hp)).toLocaleString()} / ${boss.maxHp.toLocaleString()} HP`;
+}
+}
+
+// ===== MAIN COMBAT LOOP & PHYSICS =====
+function combatLoop() {
+if (!combatActive) return;
+
+oceanTime += 0.04;
+bgOffset += 1.8;
+
+// Cloud drift
+clouds.forEach(c => {
+c.x -= c.speed;
+if (c.x + c.w < 0) {
+c.x = canvas.width + 50;
+c.y = 20 + Math.random() * 220;
+}
+});
+
+// Controls input & flight dynamics
+const k = state.keybinds;
+let vy = 0;
+let vx = 0;
+
+if (keysDown[k.up]) { vy -= player.speed; player.targetPitch = -0.24; }
+else if (keysDown[k.down]) { vy += player.speed; player.targetPitch = 0.24; }
+else { player.targetPitch = 0; }
+
+if (keysDown[k.left]) vx -= player.speed * 0.85;
+if (keysDown[k.right]) vx += player.speed * 0.95;
+
+player.pitch += (player.targetPitch - player.pitch) * 0.14;
+player.x = Math.max(20, Math.min(canvas.width - player.w - 40, player.x + vx));
+player.y = Math.max(30, Math.min(SEA_Y - player.h - 12, player.y + vy));
+
+if (player.invuln > 0) player.invuln--;
+
+// Cooldowns
+if (player.gunCd > 0) player.gunCd--;
+if (player.bombCd > 0) player.bombCd--;
+if (player.rocketCd > 0) player.rocketCd--;
+if (player.missileCd > 0) player.missileCd--;
+if (player.flareCd > 0) player.flareCd--;
+
+// Firing primary cannons
+if (keysDown[k.fire] && player.gunCd <= 0) {
+player.gunCd = 9;
+bullets.push({
+x: player.x + player.w * 0.88,
+y: player.y + player.h * 0.52,
+vx: 14.5,
+dmg: player.plane.gunDmg * player.dmgMult,
+len: 16
+});
+}
+
+// Dropping bombs
+if (player.plane.bombs && keysDown[k.bomb] && player.bombCd <= 0) {
+player.bombCd = 42;
+bombs.push({
+x: player.x + player.w * 0.45,
+y: player.y + player.h * 0.78,
+vx: 3.2,
+vy: 0.6,
+dmg: 110 * player.dmgMult
+});
+}
+
+// Firing rockets
+if (player.plane.rockets && keysDown[k.rocket] && player.rocketCd <= 0) {
+player.rocketCd = 32;
+rockets.push({ x: player.x + player.w * 0.7, y: player.y + player.h * 0.35, vx: 11.5, dmg: 85 * player.dmgMult });
+rockets.push({ x:
+player.x + player.w * 0.7, y: player.y + player.h * 0.68, vx: 11.5, dmg: 85 * player.dmgMult });
+}
+
+// Firing guided missiles
+if (player.plane.missiles && keysDown[k.missile] && player.missileCd <= 0) {
+const target = findMissileTarget();
+if (target) {
+player.missileCd = 55;
+missiles.push({
+x: player.x + player.w * 0.6,
+y: player.y + player.h * 0.6,
+vx: 4.0,
+vy: 0,
+speed: 8.8,
+angle: 0,
+target: target,
+dmg: 160 * player.dmgMult,
+life: 140
+});
+}
+}
+
+// Deploying defensive flares
+if (player.plane.missiles && keysDown[k.flare] && player.flareCd <= 0 && player.flaresLeft > 0) {
+player.flareCd = 45;
+player.flaresLeft--;
+for (let i = 0; i < 4; i++) {
+flares.push({
+x: player.x + 8,
+y: player.y + player.h * 0.5 + (Math.random() - 0.5) * 14,
+vx: -2.8 - Math.random() * 2.5,
+vy: 1.0 + Math.random() * 2.2,
+life: 65 + Math.floor(Math.random() * 25)
+});
+}
+spawnParticles(player.x + 4, player.y + player.h * 0.5, 14, ["#fb923c", "#fde047", "#ffffff"], 1.2);
+}
+
+// Update flares
+flares.forEach(f => {
+f.x += f.vx;
+f.y += f.vy;
+f.vy += 0.05;
+f.life--;
+});
+flares = flares.filter(f => f.life > 0 && f.y < SEA_Y);
+
+// Update primary cannon bullets
+bullets.forEach(b => { b.x += b.vx; });
+bullets = bullets.filter(b => b.x < canvas.width + 40);
+
+// Update bombs
+bombs.forEach(b => {
+b.x += b.vx;
+b.vy += 0.22;
+b.y += b.vy;
+if (b.y >= SEA_Y) {
+spawnSplash(b.x, SEA_Y);
+spawnParticles(b.x, SEA_Y, 18, ["#e0f2fe", "#38bdf8", "#0284c7"], 1.4);
+triggerScreenShake(3);
+}
+});
+
+// Bomb collisions with ships and boss
+bombs = bombs.filter(b => {
+if (b.y >= SEA_Y) return false;
+
+if (boss && hitBox({ x: b.x - 6, y: b.y - 4, w: 12, h: 8 }, boss)) {
+boss.hp -= b.dmg;
+spawnParticles(b.x, b.y, 22, ["#ff4757", "#ffa502", "#fde047", "#1e293b"], 1.6);
+triggerScreenShake(6);
+if (boss.hp <= 0) defeatBoss();
+return false;
+}
+
+for (let i = 0; i < boats.length; i++) {
+const s = boats[i];
+if (hitBox({ x: b.x - 6, y: b.y - 4, w: 12, h: 8 }, s)) {
+s.hp -= b.dmg;
+spawnParticles(b.x, b.y, 18, ["#ff4757", "#ffa502", "#e2e8f0"], 1.5);
+if (s.hp <= 0) {
+sinkShip(s);
+runKills++;
+runCredits += s.rc;
+state.credits += s.rc;
+state.totalKills++;
+boats.splice(i, 1);
+}
+return false;
+}
+}
+return true;
+});
+
+// Update rockets
+rockets.forEach(r => { r.x += r.vx; });
+rockets = rockets.filter(r => {
+if (r.x > canvas.width + 30) return false;
+
+if (boss && hitBox({ x: r.x, y: r.y - 2, w: 16, h: 4 }, boss)) {
+boss.hp -= r.dmg;
+spawnParticles(r.x, r.y, 16, ["#ffa502", "#ff4757", "#fef08a"], 1.4);
+triggerScreenShake(4);
+if (boss.hp <= 0) defeatBoss();
+return false;
+}
+
+for (let i = 0; i < enemies.length; i++) {
+const e = enemies[i];
+if (hitBox({ x: r.x, y: r.y - 2, w: 16, h: 4 }, e)) {
+e.hp -= r.dmg;
+spawnParticles(r.x, r.y, 16, ["#ffa502", "#ff4757", "#fef08a"], 1.4);
+if (e.hp <= 0) killEnemy(i);
+return false;
+}
+}
+for (let i = 0; i < boats.length; i++) {
+const s = boats[i];
+if (hitBox({ x: r.x, y: r.y - 2, w: 16, h: 4 }, s)) {
+s.hp -= r.dmg;
+spawnParticles(r.x, r.y, 16, ["#ffa502", "#ff4757", "#cbd5e1"], 1.4);
+if (s.hp <= 0) {
+sinkShip(s);
+runKills++;
+runCredits += s.rc;
+state.credits += s.rc;
+state.totalKills++;
+boats.splice(i, 1);
+}
+return false;
+}
+}
+return true;
+});
+
+// Update guided missiles
+missiles = missiles.filter(m => {
+m.life--;
+if (m.life <= 0) return false;
+
+if (m.target && m.target.hp > 0) {
+const tx = m.target.x + m.target.w * 0.5;
+const ty = m.target.y + m.target.h * 0.5;
+const desiredAngle = Math.atan2(ty - m.y, tx - m.x);
+let diff = desiredAngle - m.angle;
+while (diff < -Math.PI) diff += Math.PI * 2;
+while (diff > Math.PI) diff -= Math.PI * 2;
+m.angle += diff * 0.088;
+}
+
+m.vx = Math.cos(m.angle) * m.speed;
+m.vy = Math.sin(m.angle) * m.speed;
+m.x += m.vx;
+m.y += m.vy;
+
+if (boss && hitBox({ x: m.x - 6, y: m.y - 6, w: 12, h: 12 }, boss)) {
+boss.hp -= m.dmg;
+spawnParticles(m.x, m.y, 24, ["#38bdf8", "#00e5ff", "#ffffff"], 1.6);
+triggerScreenShake(5);
+if (boss.hp <= 0) defeatBoss();
+return false;
+}
+
+for (let i = 0; i < enemies.length; i++) {
+const e = enemies[i];
+if (hitBox({ x: m.x - 6, y: m.y - 6, w: 12, h: 12 }, e)) {
+e.hp -= m.dmg;
+spawnParticles(m.x, m.y, 24, ["#38bdf8", "#00e5ff", "#ffffff"], 1.6);
+if (e.hp <= 0) killEnemy(i);
+return false;
+}
+}
+for (let i = 0; i < boats.length; i++) {
+const s = boats[i];
+if (hitBox({ x: m.x - 6, y: m.y - 6, w: 12, h: 12 }, s)) {
+s.hp -= m.dmg;
+spawnParticles(m.x, m.y, 24, ["#38bdf8", "#ff4757", "#ffffff"], 1.6);
+if (s.hp <= 0) {
+sinkShip(s);
+runKills++;
+runCredits += s.rc;
+state.credits += s.rc;
+state.totalKills++;
+boats.splice(i, 1);
+}
+return false;
+}
+}
+return m.x < canvas.width + 50 && m.x > -50 && m.y < SEA_Y + 20 && m.y > -30;
+});
+
+// Primary bullet collisions
+bullets = bullets.filter(b => {
+if (boss && hitBox({ x: b.x, y: b.y - 2, w: b.len || 14, h: 4 }, boss)) {
+boss.hp -= b.dmg;
+spawnParticles(b.x, b.y, 5, ["#fde047", "#f97316"], 0.9);
+if (boss.hp <= 0) defeatBoss();
+return false;
+}
+
+for (let i = 0; i < enemies.length; i++) {
+const e = enemies[i];
+if (hitBox({ x: b.x, y: b.y - 2, w: b.len || 14, h: 4 }, e)) {
+e.hp -= b.dmg;
+spawnParticles(b.x, b.y, 5, ["#fde047", "#f97316"], 0.9);
+if (e.hp <= 0) killEnemy(i);
+return false;
+}
+}
+for (let i = 0; i < boats.length; i++) {
+const s = boats[i];
+if (hitBox({ x: b.x, y: b.y - 2, w: b.len || 14, h: 4 }, s)) {
+s.hp -= b.dmg;
+spawnParticles(b.x, b.y, 5, ["#cbd5e1", "#f97316"], 0.9);
+if (s.hp <= 0) {
+sinkShip(s);
+runKills++;
+runCredits += s.rc;
+state.credits += s.rc;
+state.totalKills++;
+boats.splice(i, 1);
+}
+return false;
+}
+}
+return true;
+});
+
+// Boss Battle AI, C-RAM Gatling & 5-Second Reload Phase
+if (boss) {
+if (boss.x > boss.targetX) boss.x -= boss.speed;
+
+boss.timer--;
+if (boss.state === "firing") {
+// CIWS Rotary Minigun Barrage
+boss.cramCd--;
+if (boss.cramCd <= 0) {
+boss.cramCd = 4; // High rate of fire
+const cramStartX = boss.x + boss.w * 0.26;
+const cramStartY = boss.y + boss.h * 0.18;
+const targetX = player.x + player.w * 0.4;
+const targetY = player.y + player.h * 0.5 + (Math.random() - 0.5) * 50;
+const cramAng = Math.atan2(targetY - cramStartY, targetX - cramStartX);
+const cramSpeed = 10.5;
+
+enemyBullets.push({
+x: cramStartX,
+y: cramStartY,
+vx: Math.cos(cramAng) * cramSpeed,
+vy: Math.sin(cramAng) * cramSpeed,
+angle: cramAng,
+isCram: true,
+isMissile: false,
+dmg: 8
+});
+triggerScreenShake(2.5);
+}
+
+// Heavy long-range guided missiles from boss
+boss.missileCd--;
+if (boss.missileCd <= 0) {
+boss.missileCd = 90;
+const mAng = Math.atan2((player.y + player.h * 0.5) - boss.y, (player.x + player.w * 0.5) - boss.x);
+enemyBullets.push({
+x: boss.x + boss.w * 0.45,
+y: boss.y + boss.h * 0.1,
+vx: Math.cos(mAng) * 4.6,
+vy: Math.sin(mAng) * 4.6,
+speed: 6.2,
+angle: mAng,
+isMissile: true,
+isCram: false,
+dmg: 34
+});
+}
+
+if (boss.timer <= 0) {
+// Transition to 5-second reload phase
+boss.state = "reloading";
+boss.timer = boss.reloadDuration; // 300 ticks = 5s
+document.getElementById("bossBanner").classList.add("show");
+}
+} else {
+// Reloading phase: C-RAM halts, alert message displays
+if (boss.timer <= 0) {
+boss.state = "firing";
+boss.timer = 240; // 4s burst
+document.getElementById("bossBanner").classList.remove("show");
+}
+}
+}
+
+// Enemy aircraft movement and firing
+enemies.forEach(e => {
+e.x -= e.speed;
+
+if (e.pattern === "track") {
+const dy = player.y - e.y;
+e.targetPitch = Math.max(-0.25, Math.min(0.25, dy * 0.0035));
+e.y += Math.sign(dy) * Math.min(Math.abs(dy) * 0.03, 1.6);
+} else {
+e.wavePhase += 0.035;
+e.y += Math.sin(e.wavePhase) * 1.4;
+e.targetPitch = Math.cos(e.wavePhase) * 0.16;
+}
+
+e.pitch += (e.targetPitch - e.pitch) * 0.12;
+
+e.fireCd--;
+if (e.fireCd <= 0 && e.x < canvas.width - 20 && e.x > player.x + 30) {
+e.fireCd = 55 + Math.floor(Math.random() * 40);
+const angle = Math.PI - e.pitch;
+const bulletSpeed = 7.2;
+
+enemyBullets.push({
+x: e.x,
+y: e.y + e.h * 0.5,
+vx: -Math.cos(e.pitch) * bulletSpeed,
+vy: Math.sin(e.pitch) * bulletSpeed,
+angle: angle,
+isMissile: false,
+isCram: false,
+dmg: 12 + wave * 2
+});
+
+if (e.isHeli) {
+const mAng = Math.atan2((player.y + player.h * 0.5) - (e.y + e.h * 0.7), (player.x + player.w * 0.5) - e.x);
+enemyBullets.push({
+x: e.x + 8,
+y: e.y + e.h * 0.72,
+vx: Math.cos(mAng) * 4.4,
+vy: Math.sin(mAng) * 4.4,
+speed: 5.8,
+angle: mAng,
+isMissile: true,
+isCram: false,
+dmg: 22 + wave * 2
+});
+}
+}
+});
+enemies = enemies.filter(e => e.x + e.w > -60);
+
+// Naval ship movement and flak cannons
+boats.forEach(b => {
+b.x -= b.speed;
+b.fireCd--;
+if (b.fireCd <= 0 && b.x < canvas.width - 30 && b.x > 40) {
+b.fireCd = b.maxFireCd + Math.floor(Math.random() * 30);
+const targetX = player.x + player.w * 0.5;
+const targetY = player.y + player.h * 0.5;
+const ang = Math.atan2(targetY - b.y, targetX - (b.x + b.w * 0.5));
+const flakSpeed = 6.4;
+
+enemyBullets.push({
+x: b.x + b.w * 0.5,
+y: b.y,
+vx: Math.cos(ang) * flakSpeed,
+vy: Math.sin(ang) * flakSpeed,
+angle: ang,
+isMissile: false,
+isCram: false,
+dmg: b.kind === "destroyer" ? 22 : 14
+});
+
+if (b.dualTurret) {
+setTimeout(() => {
+if (!combatActive) return;
+const curTx = player.x + player.w * 0.5;
+const curTy = player.y + player.h * 0.5;
+const ang2 = Math.atan2(curTy - b.y, curTx - (b.x + b.w * 0.2));
+enemyBullets.push({
+x: b.x + b.w * 0.2,
+y: b.y,
+vx: Math.cos(ang2) * flakSpeed,
+vy: Math.sin(ang2) * flakSpeed,
+angle: ang2,
+isMissile: false,
+isCram: false,
+dmg: 22
+});
+}, 180);
+}
+}
+});
+boats = boats.filter(b => b.x + b.w > -80);
+
+// Enemy missile tracking & flare decoy logic
+enemyBullets.forEach(b => {
+if (b.isMissile) {
+let decoyTarget = null;
+let minD = 130;
+flares.forEach(f => {
+const fd = Math.hypot(f.x - b.x, f.y - b.y);
+if (fd < minD) { minD = fd; decoyTarget = f; }
+});
+
+// Decoy flares pull missile off course at last second
+if (decoyTarget) {
+const fAng = Math.atan2(decoyTarget.y - b.y, decoyTarget.x - b.x);
+let diff = fAng - b.angle;
+while (diff < -Math.PI) diff += Math.PI * 2;
+while (diff > Math.PI) diff -= Math.PI * 2;
+b.angle += diff * 0.18; // Sharp jerk toward flare
+} else {
+const pAng = Math.atan2((player.y + player.h * 0.5) - b.y, (player.x + player.w * 0.5) - b.x);
+let diff = pAng - b.angle;
+while (diff < -Math.PI) diff += Math.PI * 2;
+while (diff > Math.PI) diff -= Math.PI * 2;
+b.angle += diff * 0.045;
+}
+
+b.vx = Math.cos(b.angle) * b.speed;
+b.vy = Math.sin(b.angle) * b.speed;
+}
+
+b.x += b.vx;
+b.y += b.vy;
+});
+
+enemyBullets = enemyBullets.filter(b => {
+if (b.x < -30 || b.x > canvas.width + 30 || b.y < -30 || b.y > SEA_Y + 10) return false;
+
+// Missile detonation near decoy flare
+if (b.isMissile) {
+for (let i = 0; i < flares.length; i++) {
+if (Math.hypot(flares[i].x - b.x, flares[i].y - b.y) < 18) {
+spawnParticles(b.x, b.y, 20, ["#ff4757", "#ffa502", "#fde047"], 1.3);
+return false; // Safely spoofed
+}
+}
+}
+
+if (hitBox({ x: b.x - 3, y: b.y - 3, w: 6, h: 6 }, player)) {
+damagePlayer(b.dmg);
+return false;
+}
+return true;
+});
+
+// Sinking ships animation progression
+sinkingBoats.forEach(s => {
+s.y += s.sinkSpeed;
+s.tilt += s.rotSpeed;
+s.smokeTimer++;
+if (s.smokeTimer % 6 === 0) {
+spawnSplash(s.x + s.w * 0.45, SEA_Y);
+}
+});
+sinkingBoats = sinkingBoats.filter(s => s.y < SEA_Y + 95);
+
+// Falling aircraft wrecks
+fallingWrecks.forEach(w => {
+w.x += w.vx;
+w.vy += 0.26;
+w.y += w.vy;
+w.rot += w.vRot;
+if (w.y >= SEA_Y - 10) {
+spawnSplash(w.x + w.w * 0.5, SEA_Y);
+spawnParticles(w.x + w.w * 0.5, SEA_Y, 24, ["#e0f2fe", "#38bdf8", "#1e293b"], 1.5);
+triggerScreenShake(3);
+}
+});
+fallingWrecks = fallingWrecks.filter(w => w.y < SEA_Y - 10);
+
+// Update particle cascades
+particles.forEach(p => {
+p.x += p.vx;
+p.y += p.vy;
+if (p.gravity) p.vy += p.gravity;
+p.life--;
+});
+particles = particles.filter(p => p.life > 0);
+
+// Wave spawners & Boss progression trigger
+if (!boss) {
+spawnTimer--;
+if (spawnTimer <= 0) {
+spawnEnemy();
+spawnTimer = Math.max(40, 105 - wave * 5);
+}
+
+if (player.plane.boats) {
+boatTimer--;
+if (boatTimer <= 0) {
+spawnBoat();
+boatTimer = 210 + Math.floor(Math.random() * 110);
+}
+}
+
+if (runKills >= wave * 5) {
+wave++;
+if (wave >= 21) {
+spawnBoss();
+}
+updateHud();
+}
+}
+
+drawCombat();
+updateHud();
+
+animId = requestAnimationFrame(combatLoop);
+}
+
+function killEnemy(idx) {
+const e = enemies[idx];
+if (!e) return;
+
+spawnParticles(e.x + e.w * 0.5, e.y + e.h * 0.5, 34, ["#ff4757", "#ffa502", "#fde047", "#1e293b"], 1.8);
+triggerScreenShake(4.5);
+
+fallingWrecks.push({
+x: e.x,
+y: e.y,
+w: e.w,
+h: e.h,
+vx: -e.speed * 0.6,
+vy: -1.2,
+vRot: (Math.random() - 0.5) * 0.16,
+rot: e.pitch || 0,
+style: e.style,
+facingRight: false
+});
+
+runKills++;
+runCredits += e.rc;
+state.credits += e.rc;
+state.totalKills++;
+enemies.splice(idx, 1);
+}
+
+function defeatBoss() {
+if (!boss) return;
+sinkShip({
+kind: "boss",
+name: "Dreadnought Destroyer",
+x: boss.x,
+y: boss.y,
+w: boss.w,
+h: boss.h,
+pitchAngle: boss.pitchAngle,
+isBoss: true
+});
+triggerScreenShake(26);
+runCredits += 1200;
+state.credits += 1200;
+runKills += 1;
+state.totalKills += 1;
+document.getElementById("bossHud").classList.remove("active");
+document.getElementById("bossBanner").classList.remove("show");
+boss = null;
+saveState();
+
+setTimeout(() => {
+alert("DREADNOUGHT DESTROYER SUNK!\nVictory! Wave 20 Cleared (+1,200 RC).");
+showScreen("hangar");
+}, 900);
+}
+
+// Initialise application on load
+window.addEventListener("DOMContentLoaded", () => {
+applyTheme(state.theme);
+updateHeader();
+showScreen("home");
+});
+</script>
+</body>
+</html>
