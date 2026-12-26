@@ -2788,7 +2788,7 @@ boatTimer = 210 + Math.floor(Math.random() * 110);
 
 if (runKills >= wave * 5) {
 wave++;
-if (wave >= 21) {
+if (wave === 10 && !boss) {
 spawnBoss();
 }
 updateHud();
