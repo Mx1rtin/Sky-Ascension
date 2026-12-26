@@ -1758,7 +1758,12 @@ ctxTarget.restore();
 }
 
 function drawAircraft(x, y, w, h, color, trim, style, facingRight, pitch, roundelColor, isEnemy) {
-drawAircraftOn(ctx, x, y, w, h, color, trim, style, facingRight, pitch, roundelColor, isEnemy);
+const planeScale = 1.5;
+const nw = w * planeScale;
+const nh = h * planeScale;
+const nx = x - (nw - w) / 2;
+const ny = y - (nh - h) / 2;
+drawAircraftOn(ctx, nx, ny, nw, nh, color, trim, style, facingRight, pitch, roundelColor, isEnemy);
 }
 
 // ===== COMBAT RENDER PIPELINE =====
