@@ -548,7 +548,7 @@ margin-bottom: 14px;
 <span id="hudHp">HP: 100 / 100</span>
 <span id="hudWave">Wave: 1</span>
 <span id="hudKills">Kills: 0</span>
-<span id="hudRunRc">Sortie: 0 RC</span>
+<span id="hudRunRc">attempt: 0 RC</span>
 <span id="hudFlares" style="color:var(--accent);">Flares: --</span>
 <button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="endCombatEarly()">Return to Base</button>
 </div>
@@ -1603,8 +1603,14 @@ saveState();
 stopCombatLoop();
 updateHud();
 setTimeout(() => {
-alert("Shot down! Earned " + runCredits + " RC and " + runKills + " kills this sortie.");
-showScreen("hangar");
+  const playAgain = confirm(
+    "Shot down! You brought " + runKills + " aircraft down and earned " + runCredits + " research points on this attempt! Play again?"
+  );
+  if (playAgain) {
+    startCombat();
+  } else {
+    showScreen("hangar");
+  }
 }, 450);
 }
 }
@@ -2220,7 +2226,7 @@ document.getElementById("hudPlane").textContent = "Plane: " + player.plane.name;
 document.getElementById("hudHp").textContent = "HP: " + Math.max(0, Math.round(player.hp)) + " / " + player.maxHp;
 document.getElementById("hudWave").textContent = boss ? "Wave: BOSS" : "Wave: " + wave;
 document.getElementById("hudKills").textContent = "Kills: " + runKills;
-document.getElementById("hudRunRc").textContent = "Sortie: " + Math.floor(runCredits).toLocaleString() + " RC";
+document.getElementById("hudRunRc").textContent = "attempt: " + Math.floor(runCredits).toLocaleString() + " RC";
 document.getElementById("hudFlares").textContent = player.plane.missiles
 ? `Flares: ${player.flaresLeft} / ${player.maxFlares}`
 : "Flares: N/A";
