@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Sky Ascension — Sound Test</title>
+<style>
+body {
+font-family: 'Segoe UI', -apple-system, Arial, sans-serif;
+background: #08101a;
+color: #e6eef8;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+min-height: 100vh;
+gap: 14px;
+margin: 0;
+}
+h1 { letter-spacing: 1.8px; font-size: 22px; margin-bottom: 6px; }
+button {
+width: 260px;
+padding: 14px 20px;
+font-size: 15px;
+font-weight: 600;
+border: 1px solid #3b82f6;
+border-radius: 8px;
+background: #112238;
+color: #e6eef8;
+cursor: pointer;
+}
+button:hover { background: #1d3557; }
+button:active { transform: scale(0.98); }
+</style>
+</head>
+<body>
+<h1>SKY ASCENSION — SOUND TEST</h1>
+<button onclick="sfxGun()">1. Gun Shot</button>
+<button onclick="sfxMissileLaunch()">2. Missile Launch</button>
+<button onclick="sfxExplosion()">3. Missile Explosion</button>
+<button onclick="sfxFlare()">4. Flares Deployed</button>
+<button onclick="sfxShipSink()">5. Ship Sinking</button>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function ensureAudio() {
+if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playNoise(duration, filterFreq, volume, type = "lowpass") {
+const bufferSize = audioCtx.sampleRate * duration;
+const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+const data = buffer.getChannelData(0);
+for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+const noise = audioCtx.createBufferSource();
+noise.buffer = buffer;
+
+const filter = audioCtx.createBiquadFilter();
+filter.type = type;
+filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime);
+
+const gain = audioCtx.createGain();
+gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+noise.connect(filter);
+filter.connect(gain);
+gain.connect(audioCtx.destination);
+noise.start();
+}
+
+function sfxGun() {
+ensureAudio();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = "sawtooth";
+osc.frequency.setValueAtTime(190 + Math.random() * 40, audioCtx.currentTime);
+osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.06);
+gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + 0.06);
+}
+
+function sfxMissileLaunch() {
+ensureAudio();
+playNoise(0.35, 1200, 0.14, "bandpass");
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = "triangle";
+osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+osc.frequency.exponentialRampToValueAtTime(680, audioCtx.currentTime + 0.28);
+gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + 0.3);
+}
+
+function sfxExplosion() {
+ensureAudio();
+playNoise(0.45, 320, 0.28, "lowpass");
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = "sine";
+osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+osc.frequency.exponentialRampToValueAtTime(24, audioCtx.currentTime + 0.38);
+gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + 0.4);
+}
+
+function sfxFlare() {
+ensureAudio();
+playNoise(0.28, 3200, 0.16, "highpass");
+}
+
+function sfxShipSink() {
+ensureAudio();
+sfxExplosion();
+setTimeout(() => {
+playNoise(0.75, 500, 0.18, "bandpass");
+}, 180);
+}
+</script>
+</body>
+</html>
