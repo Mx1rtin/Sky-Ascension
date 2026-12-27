@@ -80,29 +80,44 @@ function sfxGun() {
 
 function sfxMissileLaunch() {
   init();
-  const t = ctx.currentTime, dur = 1.1;
+  const t = ctx.currentTime, dur = 2.2;
+
+  // 1. Sharp ignition thump
+  const sub = ctx.createOscillator(), sg = ctx.createGain();
+  sub.type = "sine";
+  sub.frequency.setValueAtTime(140, t);
+  sub.frequency.exponentialRampToValueAtTime(34, t + 0.16);
+  sg.gain.setValueAtTime(0.85, t);
+  sg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  sub.connect(sg); sg.connect(ctx.destination);
+  sub.start(t); sub.stop(t + 0.21);
+
+  // 2. Heavy rocket motor roar (bandpass + distortion)
   const r = ctx.createBufferSource(), rf = ctx.createBiquadFilter(), ws = ctx.createWaveShaper(), rg = ctx.createGain();
   r.buffer = noise();
   rf.type = "bandpass";
-  rf.frequency.setValueAtTime(280, t);
-  rf.frequency.exponentialRampToValueAtTime(620, t + 0.18);
-  rf.frequency.exponentialRampToValueAtTime(180, t + dur);
-  rf.Q.value = 0.7;
-  ws.curve = dist(65);
+  rf.frequency.setValueAtTime(220, t);
+  rf.frequency.exponentialRampToValueAtTime(580, t + 0.25);
+  rf.frequency.exponentialRampToValueAtTime(140, t + dur);
+  rf.Q.value = 0.65;
+  ws.curve = dist(95);
   rg.gain.setValueAtTime(0.01, t);
-  rg.gain.linearRampToValueAtTime(0.45, t + 0.08);
+  rg.gain.linearRampToValueAtTime(0.55, t + 0.09);
+  rg.gain.setValueAtTime(0.45, t + 0.7);
   rg.gain.exponentialRampToValueAtTime(0.001, t + dur);
   r.connect(rf); rf.connect(ws); ws.connect(rg); rg.connect(ctx.destination);
   r.start(t); r.stop(t + dur);
 
+  // 3. Air tearing / exhaust hiss
   const h = ctx.createBufferSource(), hf = ctx.createBiquadFilter(), hg = ctx.createGain();
   h.buffer = noise();
   hf.type = "highpass";
-  hf.frequency.setValueAtTime(1100, t);
-  hf.frequency.exponentialRampToValueAtTime(3200, t + 0.25);
-  hf.frequency.exponentialRampToValueAtTime(900, t + dur);
+  hf.frequency.setValueAtTime(900, t);
+  hf.frequency.exponentialRampToValueAtTime(3600, t + 0.35);
+  hf.frequency.exponentialRampToValueAtTime(750, t + dur);
   hg.gain.setValueAtTime(0.01, t);
-  hg.gain.linearRampToValueAtTime(0.24, t + 0.06);
+  hg.gain.linearRampToValueAtTime(0.28, t + 0.07);
+  hg.gain.setValueAtTime(0.22, t + 0.6);
   hg.gain.exponentialRampToValueAtTime(0.001, t + dur);
   h.connect(hf); hf.connect(hg); hg.connect(ctx.destination);
   h.start(t); h.stop(t + dur);
