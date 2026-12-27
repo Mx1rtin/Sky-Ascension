@@ -34,8 +34,133 @@ button:active { transform: scale(0.98); }
 </head>
 <body>
 <h1>SKY ASCENSION — REALISTIC SFX</h1>
-<button onclick="sfxGun()">1. Autocannon / Gun Shot</button>
-<button onclick="sfxMissileLaunch()">2. Missile Launch</button>
+// 1. REALISTIC GUN SHOT (supersonic crack + muzzle blast + bolt clack + air tail)
+function sfxGun() {
+  ensureAudio();
+  const now = audioCtx.currentTime;
+
+  // Supersonic snap (very short high crack)
+  const snap = audioCtx.createBufferSource();
+  snap.buffer = getNoiseBuffer();
+  const snapHp = audioCtx.createBiquadFilter();
+  snapHp.type = "highpass";
+  snapHp.frequency.setValueAtTime(2200 + Math.random() * 500, now);
+  const snapGain = audioCtx.createGain();
+  snapGain.gain.setValueAtTime(0.45, now);
+  snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+  snap.connect(snapHp);
+  snapHp.connect(snapGain);
+  snapGain.connect(audioCtx.destination);
+  snap.start(now);
+  snap.stop(now + 0.025);
+
+  // Heavy muzzle blast (distorted mid-low noise)
+  const blast = audioCtx.createBufferSource();
+  blast.buffer = getNoiseBuffer();
+  const blastFilter = audioCtx.createBiquadFilter();
+  blastFilter.type = "lowpass";
+  blastFilter.frequency.setValueAtTime(1600, now);
+  blastFilter.frequency.exponentialRampToValueAtTime(240, now + 0.11);
+  const shaper = audioCtx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(90);
+  const blastGain = audioCtx.createGain();
+  blastGain.gain.setValueAtTime(0.42, now);
+  blastGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+  blast.connect(blastFilter);
+  blastFilter.connect(shaper);
+  shaper.connect(blastGain);
+  blastGain.connect(audioCtx.destination);
+  blast.start(now);
+  blast.stop(now + 0.12);
+
+  // Low chest punch / recoil
+  const punch = audioCtx.createOscillator();
+  const punchGain = audioCtx.createGain();
+  punch.type = "triangle";
+  punch.frequency.setValueAtTime(145 + Math.random() * 20, now);
+  punch.frequency.exponentialRampToValueAtTime(32, now + 0.075);
+  punchGain.gain.setValueAtTime(0.48, now);
+  punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+  punch.connect(punchGain);
+  punchGain.connect(audioCtx.destination);
+  punch.start(now);
+  punch.stop(now + 0.085);
+
+  // Subtle mechanical bolt clack (delayed 28ms)
+  const bolt = audioCtx.createOscillator();
+  const boltGain = audioCtx.createGain();
+  bolt.type = "square";
+  bolt.frequency.setValueAtTime(750 + Math.random() * 120, now + 0.028);
+  bolt.frequency.exponentialRampToValueAtTime(280, now + 0.048);
+  boltGain.gain.setValueAtTime(0.001, now);
+  boltGain.gain.setValueAtTime(0.06, now + 0.028);
+  boltGain.gain.exponentialRampToValueAtTime(0.001, now + 0.052);
+  bolt.connect(boltGain);
+  boltGain.connect(audioCtx.destination);
+  bolt.start(now + 0.028);
+  bolt.stop(now + 0.055);
+}
+
+// 2. REALISTIC ROCKET / MISSILE LAUNCH (ignition thump + roaring flame + hiss)
+function sfxMissileLaunch() {
+  ensureAudio();
+  const now = audioCtx.currentTime;
+  const dur = 1.35;
+
+  // Pressurized ignition thump ("WHOOMP")
+  const pop = audioCtx.createOscillator();
+  const popGain = audioCtx.createGain();
+  pop.type = "sine";
+  pop.frequency.setValueAtTime(160, now);
+  pop.frequency.exponentialRampToValueAtTime(28, now + 0.16);
+  popGain.gain.setValueAtTime(0.45, now);
+  popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  pop.connect(popGain);
+  popGain.connect(audioCtx.destination);
+  pop.start(now);
+  pop.stop(now + 0.19);
+
+  // Main rocket motor roar (low-mid distorted rumble)
+  const roar = audioCtx.createBufferSource();
+  roar.buffer = getNoiseBuffer();
+  const roarFilter = audioCtx.createBiquadFilter();
+  roarFilter.type = "bandpass";
+  roarFilter.frequency.setValueAtTime(220, now);
+  roarFilter.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+  roarFilter.frequency.exponentialRampToValueAtTime(180, now + dur);
+  roarFilter.Q.value = 0.7;
+  const shaper = audioCtx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(65);
+  const roarGain = audioCtx.createGain();
+  roarGain.gain.setValueAtTime(0.01, now);
+  roarGain.gain.linearRampToValueAtTime(0.42, now + 0.08);
+  roarGain.gain.setValueAtTime(0.38, now + 0.35);
+  roarGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  roar.connect(roarFilter);
+  roarFilter.connect(shaper);
+  shaper.connect(roarGain);
+  roarGain.connect(audioCtx.destination);
+  roar.start(now);
+  roar.stop(now + dur);
+
+  // High-pressure flame hiss (sweeping away like a rocket climbing)
+  const hiss = audioCtx.createBufferSource();
+  hiss.buffer = getNoiseBuffer();
+  const hissFilter = audioCtx.createBiquadFilter();
+  hissFilter.type = "highpass";
+  hissFilter.frequency.setValueAtTime(1100, now);
+  hissFilter.frequency.exponentialRampToValueAtTime(3200, now + 0.25);
+  hissFilter.frequency.exponentialRampToValueAtTime(900, now + dur);
+  const hissGain = audioCtx.createGain();
+  hissGain.gain.setValueAtTime(0.01, now);
+  hissGain.gain.linearRampToValueAtTime(0.22, now + 0.06);
+  hissGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  hiss.connect(hissFilter);
+  hissFilter.connect(hissGain);
+  hissGain.connect(audioCtx.destination);
+  hiss.start(now);
+  hiss.stop(now + dur);
+}
 <button onclick="sfxExplosion()">3. Missile Explosion</button>
 <button onclick="sfxFlare()">4. Countermeasure Flares</button>
 <button onclick="sfxShipSink()">5. Ship Sinking</button>
