@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Sky Ascension — Sound Test</title>
+<title>Sky Ascension — Realistic Sound Test</title>
 <style>
 body {
 font-family: 'Segoe UI', -apple-system, Arial, sans-serif;
@@ -18,7 +18,7 @@ margin: 0;
 }
 h1 { letter-spacing: 1.8px; font-size: 22px; margin-bottom: 6px; }
 button {
-width: 260px;
+width: 280px;
 padding: 14px 20px;
 font-size: 15px;
 font-weight: 600;
@@ -33,11 +33,11 @@ button:active { transform: scale(0.98); }
 </style>
 </head>
 <body>
-<h1>SKY ASCENSION — SOUND TEST</h1>
-<button onclick="sfxGun()">1. Gun Shot</button>
+<h1>SKY ASCENSION — REALISTIC SFX</h1>
+<button onclick="sfxGun()">1. Autocannon / Gun Shot</button>
 <button onclick="sfxMissileLaunch()">2. Missile Launch</button>
 <button onclick="sfxExplosion()">3. Missile Explosion</button>
-<button onclick="sfxFlare()">4. Flares Deployed</button>
+<button onclick="sfxFlare()">4. Countermeasure Flares</button>
 <button onclick="sfxShipSink()">5. Ship Sinking</button>
 
 <script>
@@ -47,87 +47,253 @@ function ensureAudio() {
 if (audioCtx.state === "suspended") audioCtx.resume();
 }
 
-function playNoise(duration, filterFreq, volume, type = "lowpass") {
-const bufferSize = audioCtx.sampleRate * duration;
-const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-const data = buffer.getChannelData(0);
-for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-const noise = audioCtx.createBufferSource();
-noise.buffer = buffer;
-
-const filter = audioCtx.createBiquadFilter();
-filter.type = type;
-filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime);
-
-const gain = audioCtx.createGain();
-gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
-noise.connect(filter);
-filter.connect(gain);
-gain.connect(audioCtx.destination);
-noise.start();
+// Reusable white noise buffer (2 seconds)
+let noiseBuffer = null;
+function getNoiseBuffer() {
+if (noiseBuffer) return noiseBuffer;
+const len = audioCtx.sampleRate * 2;
+noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+const data = noiseBuffer.getChannelData(0);
+for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+return noiseBuffer;
 }
 
+// Soft distortion curve for punchy gunfire & blasts
+function makeDistortionCurve(amount = 40) {
+const n = 256;
+const curve = new Float32Array(n);
+for (let i = 0; i < n; i++) {
+const x = (i * 2) / n - 1;
+curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+}
+return curve;
+}
+
+// 1. REALISTIC GUN SHOT (sharp muzzle crack + low-end punch)
 function sfxGun() {
 ensureAudio();
+const now = audioCtx.currentTime;
+
+// Muzzle crack (filtered noise)
+const noise = audioCtx.createBufferSource();
+noise.buffer = getNoiseBuffer();
+const bp = audioCtx.createBiquadFilter();
+bp.type = "bandpass";
+bp.frequency.setValueAtTime(1400 + Math.random() * 350, now);
+bp.Q.value = 0.9;
+
+const shaper = audioCtx.createWaveShaper();
+shaper.curve = makeDistortionCurve(55);
+
+const nGain = audioCtx.createGain();
+nGain.gain.setValueAtTime(0.32, now);
+nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+noise.connect(bp);
+bp.connect(shaper);
+shaper.connect(nGain);
+nGain.connect(audioCtx.destination);
+noise.start(now);
+noise.stop(now + 0.09);
+
+// Mechanical low-end thump
 const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = "sawtooth";
-osc.frequency.setValueAtTime(190 + Math.random() * 40, audioCtx.currentTime);
-osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.06);
-gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start();
-osc.stop(audioCtx.currentTime + 0.06);
+const oGain = audioCtx.createGain();
+osc.type = "triangle";
+osc.frequency.setValueAtTime(160 + Math.random() * 25, now);
+osc.frequency.exponentialRampToValueAtTime(38, now + 0.065);
+oGain.gain.setValueAtTime(0.28, now);
+oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+osc.connect(oGain);
+oGain.connect(audioCtx.destination);
+osc.start(now);
+osc.stop(now + 0.075);
 }
 
+// 2. REALISTIC MISSILE LAUNCH (ignition pop + roaring rocket motor whoosh)
 function sfxMissileLaunch() {
 ensureAudio();
-playNoise(0.35, 1200, 0.14, "bandpass");
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = "triangle";
-osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-osc.frequency.exponentialRampToValueAtTime(680, audioCtx.currentTime + 0.28);
-gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start();
-osc.stop(audioCtx.currentTime + 0.3);
+const now = audioCtx.currentTime;
+
+// Ignition pop
+const pop = audioCtx.createOscillator();
+const pGain = audioCtx.createGain();
+pop.type = "sine";
+pop.frequency.setValueAtTime(130, now);
+pop.frequency.exponentialRampToValueAtTime(35, now + 0.1);
+pGain.gain.setValueAtTime(0.25, now);
+pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+pop.connect(pGain);
+pGain.connect(audioCtx.destination);
+pop.start(now);
+pop.stop(now + 0.12);
+
+// Rocket motor roar (sweeping bandpass noise)
+const roar = audioCtx.createBufferSource();
+roar.buffer = getNoiseBuffer();
+const filter = audioCtx.createBiquadFilter();
+filter.type = "bandpass";
+filter.Q.value = 0.7;
+filter.frequency.setValueAtTime(380, now);
+filter.frequency.exponentialRampToValueAtTime(1900, now + 0.18);
+filter.frequency.exponentialRampToValueAtTime(520, now + 0.75);
+
+const rGain = audioCtx.createGain();
+rGain.gain.setValueAtTime(0.01, now);
+rGain.gain.linearRampToValueAtTime(0.32, now + 0.06);
+rGain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+
+roar.connect(filter);
+filter.connect(rGain);
+rGain.connect(audioCtx.destination);
+roar.start(now);
+roar.stop(now + 0.8);
+
+// High-pressure exhaust hiss
+const hiss = audioCtx.createBufferSource();
+hiss.buffer = getNoiseBuffer();
+const hp = audioCtx.createBiquadFilter();
+hp.type = "highpass";
+hp.frequency.setValueAtTime(2400, now);
+const hGain = audioCtx.createGain();
+hGain.gain.setValueAtTime(0.11, now);
+hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+hiss.connect(hp);
+hp.connect(hGain);
+hGain.connect(audioCtx.destination);
+hiss.start(now);
+hiss.stop(now + 0.58);
 }
 
+// 3. REALISTIC MISSILE EXPLOSION (sub-bass shockwave + crunchy blast + rumble tail)
 function sfxExplosion() {
 ensureAudio();
-playNoise(0.45, 320, 0.28, "lowpass");
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = "sine";
-osc.frequency.setValueAtTime(110, audioCtx.currentTime);
-osc.frequency.exponentialRampToValueAtTime(24, audioCtx.currentTime + 0.38);
-gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start();
-osc.stop(audioCtx.currentTime + 0.4);
+const now = audioCtx.currentTime;
+
+// Sub-bass shockwave
+const sub = audioCtx.createOscillator();
+const sGain = audioCtx.createGain();
+sub.type = "sine";
+sub.frequency.setValueAtTime(95, now);
+sub.frequency.exponentialRampToValueAtTime(20, now + 0.55);
+sGain.gain.setValueAtTime(0.55, now);
+sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+sub.connect(sGain);
+sGain.connect(audioCtx.destination);
+sub.start(now);
+sub.stop(now + 0.68);
+
+// Crunchy distorted blast wave
+const blast = audioCtx.createBufferSource();
+blast.buffer = getNoiseBuffer();
+const lp = audioCtx.createBiquadFilter();
+lp.type = "lowpass";
+lp.frequency.setValueAtTime(2200, now);
+lp.frequency.exponentialRampToValueAtTime(140, now + 0.85);
+
+const shaper = audioCtx.createWaveShaper();
+shaper.curve = makeDistortionCurve(70);
+
+const bGain = audioCtx.createGain();
+bGain.gain.setValueAtTime(0.42, now);
+bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+
+blast.connect(lp);
+lp.connect(shaper);
+shaper.connect(bGain);
+bGain.connect(audioCtx.destination);
+blast.start(now);
+blast.stop(now + 1.0);
 }
 
+// 4. REALISTIC FLARES (triple ejection pop + sizzling magnesium burn)
 function sfxFlare() {
 ensureAudio();
-playNoise(0.28, 3200, 0.16, "highpass");
+const now = audioCtx.currentTime;
+
+// 3 rapid flare dispenser pops
+[0, 0.06, 0.12].forEach((offset) => {
+const pop = audioCtx.createOscillator();
+const pGain = audioCtx.createGain();
+pop.type = "triangle";
+pop.frequency.setValueAtTime(320, now + offset);
+pop.frequency.exponentialRampToValueAtTime(85, now + offset + 0.045);
+pGain.gain.setValueAtTime(0.18, now + offset);
+pGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.05);
+pop.connect(pGain);
+pGain.connect(audioCtx.destination);
+pop.start(now + offset);
+pop.stop(now + offset + 0.055);
+});
+
+// Sizzling magnesium flare burn
+const sizzle = audioCtx.createBufferSource();
+sizzle.buffer = getNoiseBuffer();
+const bp = audioCtx.createBiquadFilter();
+bp.type = "bandpass";
+bp.frequency.setValueAtTime(4200, now);
+bp.frequency.exponentialRampToValueAtTime(2200, now + 0.55);
+bp.Q.value = 1.2;
+
+const sGain = audioCtx.createGain();
+sGain.gain.setValueAtTime(0.22, now);
+sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+sizzle.connect(bp);
+bp.connect(sGain);
+sGain.connect(audioCtx.destination);
+sizzle.start(now);
+sizzle.stop(now + 0.62);
 }
 
+// 5. REALISTIC SHIP SINKING (heavy hull blast + steel groan + surging ocean splash)
 function sfxShipSink() {
 ensureAudio();
+const now = audioCtx.currentTime;
+
+// Initial hull breach explosion
 sfxExplosion();
-setTimeout(() => {
-playNoise(0.75, 500, 0.18, "bandpass");
-}, 180);
+
+// Deep metallic hull groan
+const groan = audioCtx.createOscillator();
+const gFilter = audioCtx.createBiquadFilter();
+const gGain = audioCtx.createGain();
+groan.type = "sawtooth";
+groan.frequency.setValueAtTime(68, now + 0.15);
+groan.frequency.linearRampToValueAtTime(44, now + 1.1);
+gFilter.type = "bandpass";
+gFilter.frequency.setValueAtTime(180, now + 0.15);
+gFilter.Q.value = 4;
+gGain.gain.setValueAtTime(0.001, now + 0.15);
+gGain.gain.linearRampToValueAtTime(0.14, now + 0.35);
+gGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+
+groan.connect(gFilter);
+gFilter.connect(gGain);
+gGain.connect(audioCtx.destination);
+groan.start(now + 0.15);
+groan.stop(now + 1.3);
+
+// Surging ocean splash & bubbling water
+const splash = audioCtx.createBufferSource();
+splash.buffer = getNoiseBuffer();
+const sFilter = audioCtx.createBiquadFilter();
+sFilter.type = "bandpass";
+sFilter.Q.value = 0.8;
+sFilter.frequency.setValueAtTime(950, now + 0.25);
+sFilter.frequency.exponentialRampToValueAtTime(280, now + 1.65);
+
+const spGain = audioCtx.createGain();
+spGain.gain.setValueAtTime(0.001, now + 0.25);
+spGain.gain.linearRampToValueAtTime(0.28, now + 0.42);
+spGain.gain.exponentialRampToValueAtTime(0.001, now + 1.75);
+
+splash.connect(sFilter);
+sFilter.connect(spGain);
+spGain.connect(audioCtx.destination);
+splash.start(now + 0.25);
+splash.stop(now + 1.8);
 }
 </script>
 </body>
