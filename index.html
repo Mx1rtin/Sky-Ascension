@@ -5,6 +5,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preload" as="image" href="aircraft.png">
 <title>Sky Ascension</title>
+  /* --- Sky Ascension Tactical Intro Screen --- */
+#sa-intro {
+position: fixed;
+inset: 0;
+background: radial-gradient(circle at center, #0c1824 0%, #050a0f 100%);
+color: #38bdf8;
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 999999;
+font-family: monospace, system-ui, sans-serif;
+transition: transform 0.65s cubic-bezier(0.85, 0, 0.15, 1), opacity 0.4s ease;
+}
+
+#sa-intro.exit {
+transform: translateY(-100%);
+opacity: 0;
+}
+
+.sa-intro-box {
+text-align: center;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 12px;
+}
+
+.sa-radar-ring {
+position: relative;
+width: 120px;
+height: 120px;
+border: 2px solid rgba(56, 189, 248, 0.3);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+overflow: hidden;
+}
+
+.sa-radar-sweep {
+position: absolute;
+inset: 0;
+border-radius: 50%;
+background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.4), transparent 60deg);
+animation: saRadarSpin 1.2s linear infinite;
+}
+
+.sa-intro-logo {
+max-width: 80px;
+max-height: 80px;
+object-fit: contain;
+z-index: 2;
+filter: drop-shadow(0 0 8px #38bdf8);
+}
+
+.sa-intro-title {
+font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+font-weight: 800;
+letter-spacing: 0.3em;
+color: #ffffff;
+text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+}
+
+.sa-intro-sub {
+font-size: 0.78rem;
+letter-spacing: 0.2em;
+color: #38bdf8;
+opacity: 0.85;
+}
+
+.sa-intro-bar {
+width: 220px;
+height: 3px;
+background: rgba(56, 189, 248, 0.15);
+overflow: hidden;
+border-radius: 2px;
+}
+
+.sa-intro-bar span {
+display: block;
+height: 100%;
+width: 100%;
+background: #38bdf8;
+box-shadow: 0 0 10px #38bdf8;
+transform: translateX(-100%);
+animation: saBarLoad 1.3s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.sa-intro-telemetry {
+display: flex;
+gap: 16px;
+font-size: 0.68rem;
+letter-spacing: 0.12em;
+color: rgba(255, 255, 255, 0.6);
+margin-top: 4px;
+}
+
+@keyframes saRadarSpin {
+to { transform: rotate(360deg); }
+}
+
+@keyframes saBarLoad {
+to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+#sa-intro { display: none; }
+}
 <style>
 :root, [data-theme="tactical"] {
 --bg: #070a0f;
@@ -395,7 +504,24 @@ margin-bottom: 14px;
 </style>
 </head>
 <body>
-
+<!-- SKY ASCENSION TACTICAL INTRO OVERLAY -->
+<div id="sa-intro" aria-hidden="true">
+<div class="sa-intro-box">
+<div class="sa-radar-ring">
+<div class="sa-radar-sweep"></div>
+<img src="Logo.png" alt="Sky Ascension Logo" class="sa-intro-logo" onerror="this.style.display='none'">
+</div>
+<div class="sa-intro-title">SKY ASCENSION</div>
+<div class="sa-intro-sub">INITIALIZING FLIGHT SYSTEMS...</div>
+<div class="sa-intro-bar"><span></span></div>
+<div class="sa-intro-telemetry">
+<span>SYS: OK</span>
+<span>RADAR: ACTIVE</span>
+<span>WEAPONS: ARMED</span>
+</div>
+</div>
+</div>
+  
 <header>
 <div class="brand">
 <svg width="48" height="48" viewBox="0 0 120 120" aria-label="Sky Ascension Crimson Warbird Logo" style="filter: drop-shadow(0 2px 8px rgba(255, 59, 59, 0.45));">
@@ -2874,6 +3000,24 @@ applyTheme(state.theme);
 updateHeader();
 showScreen("home");
 });
+  (function () {
+const intro = document.getElementById('sa-intro');
+if (!intro) return;
+
+// Plays once per browser session.
+// (If you want it to trigger on every reload, comment out the next 4 lines)
+if (sessionStorage.getItem('sa_intro_seen')) {
+intro.remove();
+return;
+}
+sessionStorage.setItem('sa_intro_seen', 'true');
+
+// Dismiss after 1.5 seconds
+setTimeout(() => {
+intro.classList.add('exit');
+intro.addEventListener('transitionend', () => intro.remove(), { once: true });
+}, 1500);
+})();
 </script>
 </body>
 </html>
