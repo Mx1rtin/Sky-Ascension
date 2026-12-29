@@ -3140,7 +3140,7 @@ sessionStorage.removeItem("sky_dev_backup");
 
 document.body.classList.toggle("dev-unlocked", active);
 devBox.classList.toggle("unlocked", active);
-devInput.placeholder = active ? "UNLOCKED" : "_________";
+devInput.placeholder = active ? "UNLOCKED" : " ";
 sessionStorage.setItem("sky_dev_mode", active ? "1" : "0");
 
 updateHeader();
