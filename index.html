@@ -812,7 +812,7 @@ background: rgba(239, 68, 68, 0.3);
 
 <div id="devCodeBox" class="dev-code-box">
 <label for="devCodeInput">Dev code:</label>
-<input id="devCodeInput" type="password" autocomplete="off" />
+<input id="devCodeInput" type="password" placeholder="(type here)" autocomplete="off" />
 <button id="devBoxLockBtn" class="dev-box-lock dev-only" type="button">Lock</button>
 </div>
 </section>
@@ -3140,7 +3140,7 @@ sessionStorage.removeItem("sky_dev_backup");
 
 document.body.classList.toggle("dev-unlocked", active);
 devBox.classList.toggle("unlocked", active);
-devInput.placeholder = active ? "UNLOCKED" : " ";
+devInput.placeholder = active ? "UNLOCKED" : "(type here)";
 sessionStorage.setItem("sky_dev_mode", active ? "1" : "0");
 
 updateHeader();
