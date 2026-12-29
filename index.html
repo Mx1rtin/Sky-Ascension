@@ -536,6 +536,20 @@ outline: none;
 border-color: #22c55e;
 color: #22c55e;
 }
+.dev-box-lock {
+background: rgba(239, 68, 68, 0.15);
+color: #f87171;
+border: 1px solid rgba(239, 68, 68, 0.5);
+border-radius: 4px;
+padding: 2px 8px;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+}
+
+.dev-box-lock:hover {
+background: rgba(239, 68, 68, 0.3);
+}
 </style>
 </head>
 <body>
@@ -796,9 +810,10 @@ color: #22c55e;
 </div>
 </div>
 
-  <div id="devCodeBox" class="dev-code-box">
+<div id="devCodeBox" class="dev-code-box">
 <label for="devCodeInput">Dev code:</label>
 <input id="devCodeInput" type="password" autocomplete="off" />
+<button id="devBoxLockBtn" class="dev-box-lock dev-only" type="button">Lock</button>
 </div>
 </section>
 </main>
@@ -3140,8 +3155,12 @@ if (!boss) spawnBoss();
 });
 }
 
+const boxLockBtn = document.getElementById("devBoxLockBtn");
 if (lockBtn) {
 lockBtn.addEventListener("click", () => setDevMode(false));
+}
+if (boxLockBtn) {
+boxLockBtn.addEventListener("click", () => setDevMode(false));
 }
 
 if (sessionStorage.getItem("sky_dev_mode") === "1") {
