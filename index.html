@@ -502,6 +502,40 @@ margin-bottom: 14px;
 }
 .log-entry h3 { color: var(--accent); margin-bottom: 6px; font-size: 16px; }
 .log-entry ul { padding-left: 20px; color: var(--muted); line-height: 1.6; font-size: 13px; }
+    /* --- Dev Code Mode --- */
+.dev-only { display: none !important; }
+body.dev-unlocked .dev-only { display: inline-flex !important; }
+
+.dev-code-box {
+position: fixed;
+right: 14px;
+bottom: 12px;
+z-index: 9998;
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 6px 10px;
+background: rgba(8, 16, 26, 0.88);
+border: 1px solid var(--border);
+border-radius: 6px;
+font-size: 12px;
+color: var(--muted);
+}
+
+.dev-code-box input {
+width: 88px;
+background: transparent;
+border: none;
+border-bottom: 1px solid var(--muted);
+color: var(--accent);
+font-size: 12px;
+outline: none;
+}
+
+.dev-code-box.unlocked {
+border-color: #22c55e;
+color: #22c55e;
+}
 </style>
 </head>
 <body>
@@ -609,7 +643,9 @@ margin-bottom: 14px;
 </nav>
 
 <div class="header-right">
-<button class="test-rc-btn" onclick="addTestRc(2000)">+2,000 RC</button>
+<button class="test-rc-btn dev-only" onclick="addTestRc(2000)">+2,000 RC</button>
+<button id="devSpawnBossBtn" class="test-rc-btn dev-only">Spawn Boss</button>
+<button id="devLockBtn" class="test-rc-btn dev-only">Lock Dev</button>
 <div class="rc-pill">RC: <span id="headerRc">0</span></div>
 </div>
 </header>
@@ -771,7 +807,10 @@ margin-bottom: 14px;
 <button class="btn" onclick="closeAward()" style="margin: 0 auto;">Enter Hangar</button>
 </div>
 </div>
-
+<div id="devCodeBox" class="dev-code-box">
+<label for="devCodeInput">Dev code:</label>
+<input id="devCodeInput" type="password" placeholder="_________" autocomplete="off" />
+</div>
 <script>
 const STORAGE_KEY = "sky_ascension_save_v4";
 
@@ -3018,6 +3057,115 @@ setTimeout(() => {
 intro.classList.add('exit');
 intro.addEventListener('transitionend', () => intro.remove(), { once: true });
 }, 1500);
+})();
+  // --- Private Salted Dev Mode (Buttons + All 20 Planes) ---
+(() => {
+const DEV_SALT = "SkyAscension_v4_9f3k:";
+const DEV_SHA256 = "9b8b3cdf7a29219ca2b82c7de9080f420e80c949e5cf64cd655ee583ce431cdb";
+const DEV_LOCAL_HASH = "e95a92592ba33c77";
+
+function localHash(str) {
+let h1 = 0x811c9dc5;
+let h2 = 5381;
+for (let i = 0; i < str.length; i++) {
+const c = str.charCodeAt(i);
+h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+}
+return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+}
+
+async function isDevCodeValid(value) {
+const salted = DEV_SALT + value;
+if (window.crypto && window.crypto.subtle) {
+const bytes = new TextEncoder().encode(salted);
+const digest = await crypto.subtle.digest("SHA-256", bytes);
+const hex = Array.from(new Uint8Array(digest))
+.map(b => b.toString(16).padStart(2, "0"))
+.join("");
+return hex === DEV_SHA256;
+}
+return localHash(salted) === DEV_LOCAL_HASH;
+}
+
+function initDevMode() {
+const devInput = document.getElementById("devCodeInput");
+const devBox = document.getElementById("devCodeBox");
+const bossBtn = document.getElementById("devSpawnBossBtn");
+const lockBtn = document.getElementById("devLockBtn");
+if (!devInput || !devBox) return;
+
+function setDevMode(active) {
+if (active) {
+if (!sessionStorage.getItem("sky_dev_backup")) {
+sessionStorage.setItem("sky_dev_backup", JSON.stringify({
+unlocked: [...state.unlocked],
+equipped: state.equipped
+}));
+}
+state.unlocked = PLANES.map(p => p.id);
+} else {
+const rawBackup = sessionStorage.getItem("sky_dev_backup");
+if (rawBackup) {
+try {
+const backup = JSON.parse(rawBackup);
+state.unlocked = Array.isArray(backup.unlocked) && backup.unlocked.length
+? backup.unlocked
+: ["sopwith"];
+if (!state.unlocked.includes(state.equipped)) {
+state.equipped = backup.equipped || "sopwith";
+}
+saveState();
+} catch (e) {}
+sessionStorage.removeItem("sky_dev_backup");
+}
+}
+
+document.body.classList.toggle("dev-unlocked", active);
+devBox.classList.toggle("unlocked", active);
+devInput.placeholder = active ? "UNLOCKED" : "_________";
+sessionStorage.setItem("sky_dev_mode", active ? "1" : "0");
+
+updateHeader();
+renderHome();
+renderHangar();
+}
+
+if (bossBtn) {
+bossBtn.addEventListener("click", () => {
+if (!combatActive) showScreen("combat");
+if (!boss) spawnBoss();
+});
+}
+
+if (lockBtn) {
+lockBtn.addEventListener("click", () => setDevMode(false));
+}
+
+if (sessionStorage.getItem("sky_dev_mode") === "1") {
+setDevMode(true);
+}
+
+// Keep game keybinds from firing while typing the dev code
+devInput.addEventListener("keydown", e => e.stopPropagation());
+devInput.addEventListener("keyup", e => e.stopPropagation());
+
+devInput.addEventListener("input", async () => {
+const val = devInput.value.trim();
+if (!val) return;
+if (await isDevCodeValid(val)) {
+setDevMode(true);
+devInput.value = "";
+devInput.blur();
+}
+});
+}
+
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", initDevMode);
+} else {
+initDevMode();
+}
 })();
 </script>
 </body>
