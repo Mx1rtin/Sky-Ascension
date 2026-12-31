@@ -177,7 +177,66 @@ to { transform: translateX(0); }
 --sky-top: #3b1435; --sky-mid: #782846; --sky-bot: #c95738;
 --sea-deep: #240a1b; --sea-mid: #4a1329; --sea-wave: #f97316; --sea-foam: #fed7aa;
 }
-
+[data-theme="tactical-light"] {
+--bg: #eef3f9; --bg2: #e2ebf5; --panel: #ffffff; --panel-accent: #f1f6fc;
+--border: #c5d5e8; --text: #0f172a; --muted: #475569;
+--accent: #0284c7; --accent-hover: #0369a1; --accent-text: #ffffff;
+--danger: #dc2626; --success: #16a34a;
+--sky-top: #38bdf8; --sky-mid: #7dd3fc; --sky-bot: #e0f2fe;
+--sea-deep: #0369a1; --sea-mid: #0284c7; --sea-wave: #7dd3fc; --sea-foam: #ffffff;
+}
+[data-theme="golden-light"] {
+--bg: #fbf7ec; --bg2: #f3ead3; --panel: #ffffff; --panel-accent: #faf3e1;
+--border: #dfd0ac; --text: #271f0e; --muted: #6b5b3e;
+--accent: #b45309; --accent-hover: #92400e; --accent-text: #ffffff;
+--danger: #dc2626; --success: #15803d;
+--sky-top: #60a5fa; --sky-mid: #93c5fd; --sky-bot: #fef3c7;
+--sea-deep: #1d4ed8; --sea-mid: #2563eb; --sea-wave: #fcd34d; --sea-foam: #fffbeb;
+}
+[data-theme="crimson-light"] {
+--bg: #fdf2f2; --bg2: #f9e2e2; --panel: #ffffff; --panel-accent: #fceaea;
+--border: #e5c0c0; --text: #2a0e0e; --muted: #6b4444;
+--accent: #dc2626; --accent-hover: #b91c1c; --accent-text: #ffffff;
+--danger: #b91c1c; --success: #16a34a;
+--sky-top: #64748b; --sky-mid: #cbd5e1; --sky-bot: #fee2e2;
+--sea-deep: #334155; --sea-mid: #475569; --sea-wave: #f87171; --sea-foam: #fff1f2;
+}
+[data-theme="emerald-light"] {
+--bg: #effaf4; --bg2: #dff3e8; --panel: #ffffff; --panel-accent: #e9f7ef;
+--border: #b8decb; --text: #0b2619; --muted: #3d6351;
+--accent: #059669; --accent-hover: #047857; --accent-text: #ffffff;
+--danger: #dc2626; --success: #15803d;
+--sky-top: #34d399; --sky-mid: #6ee7b7; --sky-bot: #ecfdf5;
+--sea-deep: #065f46; --sea-mid: #047857; --sea-wave: #6ee7b7; --sea-foam: #ecfdf5;
+}
+[data-theme="arctic-light"] {
+--bg: #f0f9ff; --bg2: #e0f2fe; --panel: #ffffff; --panel-accent: #f0f8ff;
+--border: #bae6fd; --text: #082f49; --muted: #3b6982;
+--accent: #0369a1; --accent-hover: #075985; --accent-text: #ffffff;
+--danger: #dc2626; --success: #0d9488;
+--sky-top: #7dd3fc; --sky-mid: #bae6fd; --sky-bot: #f0f9ff;
+--sea-deep: #0c4a6e; --sea-mid: #0369a1; --sea-wave: #bae6fd; --sea-foam: #ffffff;
+}
+[data-theme="sunset-light"] {
+--bg: #fff5ef; --bg2: #fce6da; --panel: #ffffff; --panel-accent: #fff0e6;
+--border: #f0cbb8; --text: #2d140a; --muted: #70493a;
+--accent: #ea580c; --accent-hover: #c2410c; --accent-text: #ffffff;
+--danger: #dc2626; --success: #0284c7;
+--sky-top: #fb923c; --sky-mid: #fdba74; --sky-bot: #fef3c7;
+--sea-deep: #9a3412; --sea-mid: #c2410c; --sea-wave: #fdba74; --sea-foam: #fff7ed;
+}
+.theme-subheading {
+grid-column: 1 / -1;
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
+text-transform: uppercase;
+letter-spacing: 0.6px;
+margin-top: 6px;
+}
+.swatch {
+border: 1px solid rgba(128, 128, 128, 0.45);
+}
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", -apple-system, Arial, sans-serif; }
 body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; transition: transform 0.05s ease; }
 body.screen-shaking { transform: translate(var(--shake-x, 0px), var(--shake-y, 0px)); }
@@ -798,7 +857,7 @@ background: rgba(239, 68, 68, 0.3);
 </div>
 
 <div class="card">
-<h3>Visual Theme (6 Palettes)</h3>
+<h3>Visual Theme (12 Palettes)</h3>
 <p style="color:var(--muted); font-size:12px;">Default theme is Tactical Stealth.</p>
 <div class="theme-grid" id="themeGrid"></div>
 </div>
@@ -832,12 +891,18 @@ background: rgba(239, 68, 68, 0.3);
 const STORAGE_KEY = "sky_ascension_save_v4";
 
 const THEMES = [
-{ id: "tactical", name: "Tactical Stealth (Default)", colors: ["#070a0f", "#141c2b", "#00e5ff"] },
-{ id: "golden", name: "Golden Ace", colors: ["#0b132b", "#1e2c4c", "#f4c430"] },
-{ id: "crimson", name: "Crimson Warbird", colors: ["#121216", "#23232c", "#e63946"] },
-{ id: "emerald", name: "Emerald Squadron", colors: ["#060e0a", "#11261c", "#10b981"] },
-{ id: "arctic", name: "Arctic Interceptor", colors: ["#0a101d", "#1a273f", "#7dd3fc"] },
-{ id: "sunset", name: "Afterburner Sunset", colors: ["#140d12", "#2b1923", "#ff7b00"] }
+{ id: "tactical", mode: "dark", name: "Tactical Stealth (Default)", colors: ["#070a0f", "#141c2b", "#00e5ff"] },
+{ id: "golden", mode: "dark", name: "Golden Ace", colors: ["#0b132b", "#1e2c4c", "#f4c430"] },
+{ id: "crimson", mode: "dark", name: "Crimson Warbird", colors: ["#121216", "#23232c", "#e63946"] },
+{ id: "emerald", mode: "dark", name: "Emerald Squadron", colors: ["#060e0a", "#11261c", "#10b981"] },
+{ id: "arctic", mode: "dark", name: "Arctic Interceptor", colors: ["#0a101d", "#1a273f", "#7dd3fc"] },
+{ id: "sunset", mode: "dark", name: "Afterburner Sunset", colors: ["#140d12", "#2b1923", "#ff7b00"] },
+{ id: "tactical-light", mode: "light", name: "Tactical Stealth", colors: ["#eef3f9", "#ffffff", "#0284c7"] },
+{ id: "golden-light", mode: "light", name: "Golden Ace", colors: ["#fbf7ec", "#ffffff", "#b45309"] },
+{ id: "crimson-light", mode: "light", name: "Crimson Warbird", colors: ["#fdf2f2", "#ffffff", "#dc2626"] },
+{ id: "emerald-light", mode: "light", name: "Emerald Squadron", colors: ["#effaf4", "#ffffff", "#059669"] },
+{ id: "arctic-light", mode: "light", name: "Arctic Interceptor", colors: ["#f0f9ff", "#ffffff", "#0369a1"] },
+{ id: "sunset-light", mode: "light", name: "Afterburner Sunset", colors: ["#fff5ef", "#ffffff", "#ea580c"] }
 ];
 
 const DEFAULT_KEYBINDS = {
@@ -1384,14 +1449,22 @@ return `
 }).join("");
 
 const themeEl = document.getElementById("themeGrid");
-themeEl.innerHTML = THEMES.map(t => `
+const renderThemeBtn = t => `
 <button class="theme-card ${state.theme === t.id ? "active" : ""}" onclick="applyTheme('${t.id}')">
 <div style="font-weight:700; font-size:12px;">${t.name}</div>
 <div class="swatches">
 ${t.colors.map(c => `<span class="swatch" style="background:${c}"></span>`).join("")}
 </div>
 </button>
-`).join("");
+`;
+const darkThemes = THEMES.filter(t => t.mode === "dark");
+const lightThemes = THEMES.filter(t => t.mode === "light");
+themeEl.innerHTML = `
+<div class="theme-subheading">Dark mode:</div>
+${darkThemes.map(renderThemeBtn).join("")}
+<div class="theme-subheading">Light mode:</div>
+${lightThemes.map(renderThemeBtn).join("")}
+`;
 }
 
 function startRebind(action) {
