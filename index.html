@@ -829,7 +829,7 @@ padding-top: 10px;
 
 <!-- HANGAR & TECH TREE -->
 <section id="screen-hangar" class="screen">
-<h2 class="section-title">Equipped Aircraft Upgrades</h2>
+<h2 class="section-title" id="upgradeHeading">Equipped Aircraft Upgrades</h2>
 <div class="card-grid" id="upgradeGrid" style="margin-bottom:24px;"></div>
 
 <div class="section-title">
@@ -1223,7 +1223,7 @@ totalKills: 0,
 unlocked: ["sopwith"],
 equipped: "sopwith",
 liveries: { sopwith: "uk" },
-upgrades: { armor: 0, engine: 0, weapons: 0 },
+planeUpgrades: {},
 theme: "tactical",
 keybinds: { ...DEFAULT_KEYBINDS }
 };
@@ -1239,8 +1239,7 @@ return {
 ...def,
 ...parsed,
 liveries: { ...def.liveries, ...(parsed.liveries || {}) },
-upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
-keybinds: { ...def.keybinds, ...(parsed.keybinds || {}) }
+planeUpgrades: { ...(parsed.planeUpgrades || {}) },keybinds: { ...def.keybinds, ...(parsed.keybinds || {}) }
 };
 } catch (e) {
 return createDefaultState();
@@ -1262,6 +1261,13 @@ return PLANES.find(p => p.id === state.equipped) || PLANES[0];
 function getPlaneLivery(plane, liveryId) {
 const targetId = liveryId || (state.liveries && state.liveries[plane.id]) || plane.liveries[0].id;
 return plane.liveries.find(l => l.id === targetId) || plane.liveries[0];
+}
+function getPlaneUpgrades(planeId) {
+if (!state.planeUpgrades) state.planeUpgrades = {};
+if (!state.planeUpgrades[planeId]) {
+state.planeUpgrades[planeId] = { armor: 0, engine: 0, weapons: 0 };
+}
+return state.planeUpgrades[planeId];
 }
 
 function applyTheme(themeId) {
