@@ -606,7 +606,14 @@ font-size: 11px;
 font-weight: 700;
 cursor: pointer;
 }
-
+/* Smooth homepage aircraft showcase fade */
+#screen-home .hero .card {
+transition: opacity 0.6s ease-in-out;
+opacity: 1;
+}
+#screen-home.home-fading .hero .card {
+opacity: 0;
+}
 .dev-box-lock:hover {
 background: rgba(239, 68, 68, 0.3);
 }
@@ -619,14 +626,7 @@ background: rgba(239, 68, 68, 0.3);
 transition: opacity 0.6s ease-in-out;
 opacity: 1;
 }
-/* Smooth homepage aircraft showcase fade */
-#screen-home .hero-card {
-  transition: opacity 0.6s ease-in-out;
-  opacity: 1;
-}
-#screen-home.home-fading .hero-card {
-  opacity: 0;
-}
+
 </style>
 </head>
 <body>
