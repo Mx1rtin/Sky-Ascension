@@ -2404,11 +2404,6 @@ e.trim,
 true
 );
 
-const hpR = Math.max(0, e.hp / e.maxHp);
-ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
-ctx.fillRect(e.x + e.w * 0.15, e.y - 9, e.w * 0.7, 4.5);
-ctx.fillStyle = hpR > 0.4 ? "#ef4444" : "#f97316";
-ctx.fillRect(e.x + e.w * 0.15 + 0.5, e.y - 8.5, (e.w * 0.7 - 1) * hpR, 3);
 });
 
 // 16. ACTIVE PLAYER AIRCRAFT (FROM AIRCRAFT.PNG)
