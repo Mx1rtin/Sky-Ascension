@@ -1247,7 +1247,7 @@ const previewCanvas = document.getElementById("homePreviewCanvas");
 if (previewCanvas) {
 const pctx = previewCanvas.getContext("2d");
 pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-drawAircraftOn(pctx, 44, 16, 150, 46, liv.color, liv.trim, p.style, true, 0, liv.roundel, false);
+drawAircraftOn(pctx, 8, 32, 232, 92, liv.color, liv.trim, p.style, true, 0, liv.roundel, false);
 }
 }
 
@@ -1374,7 +1374,7 @@ if (cvs) {
 const c = cvs.getContext("2d");
 const liv = getPlaneLivery(p);
 c.clearRect(0, 0, cvs.width, cvs.height);
-drawAircraftOn(c, 44, 16, 150, 46, liv.color, liv.trim, p.style, true, 0, liv.roundel, false);
+drawAircraftOn(c, 8, 32, 232, 92, liv.color, liv.trim, p.style, true, 0, liv.roundel, false);
 }
 });
 
