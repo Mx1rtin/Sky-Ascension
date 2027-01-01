@@ -930,6 +930,19 @@ padding-top: 10px;
 </div>
 </div>
 
+<!-- DEATH MODAL -->
+<div id="deathOverlay" class="award-overlay">
+<div class="award-card" style="border-color: var(--danger); box-shadow: 0 0 42px rgba(255, 71, 87, 0.35);">
+<div class="award-badge" style="background: var(--danger); color: #ffffff;">Shot Down</div>
+<h2>Aircraft Destroyed</h2>
+<p id="deathSummary"></p>
+<div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+<button class="btn" onclick="continueAfterDeath()">Continue</button>
+<button class="btn btn-secondary" onclick="returnAfterDeath()">Return</button>
+</div>
+</div>
+</div>
+  
 <script>
 const STORAGE_KEY = "sky_ascension_save_v4";
 
@@ -1529,6 +1542,22 @@ function closeAward() {
 document.getElementById("awardOverlay").classList.remove("show");
 }
 
+  function showDeathModal(kills, credits) {
+document.getElementById("deathSummary").textContent =
+"Shot down! You brought " + kills + " aircraft down and earned " + credits + " research points on this attempt!";
+document.getElementById("deathOverlay").classList.add("show");
+}
+
+function continueAfterDeath() {
+document.getElementById("deathOverlay").classList.remove("show");
+startCombat();
+}
+
+function returnAfterDeath() {
+document.getElementById("deathOverlay").classList.remove("show");
+showScreen("hangar");
+}
+  
 function renderSettings() {
 const kbEl = document.getElementById("keybindList");
 kbEl.innerHTML = Object.keys(KEY_LABELS).map(action => {
@@ -2084,14 +2113,7 @@ drawCombat();
 stopCombatLoop();
 updateHud();
 setTimeout(() => {
-  const playAgain = confirm(
-    "Shot down! You brought " + runKills + " aircraft down and earned " + runCredits + " research points on this attempt! Play again?"
-  );
-  if (playAgain) {
-    startCombat();
-  } else {
-    showScreen("hangar");
-  }
+showDeathModal(runKills, runCredits);
 }, 450);
 }
 }
