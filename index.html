@@ -1868,16 +1868,20 @@ setTimeout(() => {
 const enemyCleanCanvas = document.createElement("canvas");
 const enemyCleanCtx = enemyCleanCanvas.getContext("2d");
 let enemyCleanReady = false;
+let enemyAutoBoxes = null;
 
 function prepEnemySpriteSheet() {
 if (!imgEnemy.complete || imgEnemy.naturalWidth === 0 || enemyCleanReady) return;
-enemyCleanCanvas.width = imgEnemy.naturalWidth;
-enemyCleanCanvas.height = imgEnemy.naturalHeight;
+const W = imgEnemy.naturalWidth;
+const H = imgEnemy.naturalHeight;
+enemyCleanCanvas.width = W;
+enemyCleanCanvas.height = H;
 enemyCleanCtx.drawImage(imgEnemy, 0, 0);
 
 try {
-const imgData = enemyCleanCtx.getImageData(0, 0, enemyCleanCanvas.width, enemyCleanCanvas.height);
+const imgData = enemyCleanCtx.getImageData(0, 0, W, H);
 const data = imgData.data;
+
 // Turn pure white and near-white pixels transparent
 for (let i = 0; i < data.length; i += 4) {
 if (data[i] > 230 && data[i + 1] > 230 && data[i + 2] > 230) {
@@ -1885,6 +1889,110 @@ data[i + 3] = 0;
 }
 }
 enemyCleanCtx.putImageData(imgData, 0, 0);
+
+// Auto-detect exact pixel bounding boxes for all 20 enemy aircraft
+const step = 2;
+const gw = Math.ceil(W / step);
+const gh = Math.ceil(H / step);
+const visited = new Uint8Array(gw * gh);
+const solid = new Uint8Array(gw * gh);
+
+for (let gy = 0; gy < gh; gy++) {
+const py = Math.min(H - 1, gy * step);
+for (let gx = 0; gx < gw; gx++) {
+const px = Math.min(W - 1, gx * step);
+if (data[(py * W + px) * 4 + 3] > 25) {
+solid[gy * gw + gx] = 1;
+}
+}
+}
+
+const queue = new Int32Array(gw * gh);
+const comps = [];
+
+for (let idx = 0; idx < gw * gh; idx++) {
+if (!solid[idx] || visited[idx]) continue;
+let head = 0, tail = 0;
+queue[tail++] = idx;
+visited[idx] = 1;
+let minX = gw, maxX = 0, minY = gh, maxY = 0, count = 0;
+
+while (head < tail) {
+const cur = queue[head++];
+const cx = cur % gw;
+const cy = (cur - cx) / gw;
+if (cx < minX) minX = cx;
+if (cx > maxX) maxX = cx;
+if (cy < minY) minY = cy;
+if (cy > maxY) maxY = cy;
+count++;
+
+for (let dy = -1; dy <= 1; dy++) {
+const ny = cy + dy;
+if (ny < 0 || ny >= gh) continue;
+for (let dx = -1; dx <= 1; dx++) {
+const nx = cx + dx;
+if (nx < 0 || nx >= gw) continue;
+const nIdx = ny * gw + nx;
+if (solid[nIdx] && !visited[nIdx]) {
+visited[nIdx] = 1;
+queue[tail++] = nIdx;
+}
+}
+}
+}
+
+if (count >= 4) {
+comps.push({
+minX: minX * step,
+maxX: Math.min(W, (maxX + 1) * step),
+minY: minY * step,
+maxY: Math.min(H, (maxY + 1) * step),
+count
+});
+}
+}
+
+comps.sort((a, b) => b.count - a.count);
+if (comps.length >= 20) {
+const mains = comps.slice(0, 20);
+// Attach any small nearby parts (rotors, props, struts) to their nearest plane
+for (let i = 20; i < comps.length; i++) {
+const p = comps[i];
+let best = null, bestDist = 28;
+for (const m of mains) {
+const dx = Math.max(0, m.minX - p.maxX, p.minX - m.maxX);
+const dy = Math.max(0, m.minY - p.maxY, p.minY - m.maxY);
+const dist = Math.hypot(dx, dy);
+if (dist < bestDist) { bestDist = dist; best = m; }
+}
+if (best) {
+best.minX = Math.min(best.minX, p.minX);
+best.maxX = Math.max(best.maxX, p.maxX);
+best.minY = Math.min(best.minY, p.minY);
+best.maxY = Math.max(best.maxY, p.maxY);
+}
+}
+
+// Sort into 4 rows of 5 planes left-to-right
+mains.sort((a, b) => ((a.minY + a.maxY) / 2) - ((b.minY + b.maxY) / 2));
+const detected = {};
+const pad = 2;
+for (let r = 0; r < 4; r++) {
+const rowItems = mains.slice(r * 5, r * 5 + 5);
+rowItems.sort((a, b) => ((a.minX + a.maxX) / 2) - ((b.minX + b.maxX) / 2));
+for (let c = 0; c < 5; c++) {
+const b = rowItems[c];
+const sx = Math.max(0, b.minX - pad);
+const sy = Math.max(0, b.minY - pad);
+const ex = Math.min(W, b.maxX + pad);
+const ey = Math.min(H, b.maxY + pad);
+detected[r + "_" + c] = { sx, sy, sw: ex - sx, sh: ey - sy };
+}
+}
+enemyAutoBoxes = detected;
+}
+
 enemyCleanReady = true;
 } catch (e) {
 enemyCleanReady = true;
@@ -1939,48 +2047,16 @@ ctxTarget.rotate(-(pitch || 0));
 let drawnFromSprite = false;
 
 // 1. Enemy Aircraft: sliced with tailored margins per plane
-if (isEnemy && imgEnemy.complete && imgEnemy.naturalWidth > 0) {
-const eraIdx = player ? player.plane.eraIndex : 0;
-const pool = ENEMY_ERAS[eraIdx] || ENEMY_ERAS[0];
-const match = pool.find(e => e.style === style) || pool[0];
-
-const colW = imgEnemy.naturalWidth / 5;
-const rowH = imgEnemy.naturalHeight / 4;
-
-const key = match.row + "_" + match.col;
-const box = ENEMY_SPRITE_BOXES[key] || { padL: 0.02, padR: 0.08, padT: 0.05, padB: 0.05 };
-
-const sx = match.col * colW + colW * box.padL;
-const sy = match.row * rowH + rowH * box.padT;
-const sw = colW * (1 - box.padL - box.padR);
-const sh = rowH * (1 - box.padT - box.padB);
-
-ctxTarget.drawImage(imgEnemy, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
-drawnFromSprite = true;
+const src = enemyCleanReady ? enemyCleanCanvas : imgEnemy;
+const box = (enemyAutoBoxes && enemyAutoBoxes[enemyIdx]) ? enemyAutoBoxes[enemyIdx] : fallbackBox;
+const aspect = box.sw / box.sh;
+let drawW = w;
+let drawH = w / aspect;
+if (drawH > h) {
+drawH = h;
+drawW = h * aspect;
 }
-// 2. Player Aircraft: sliced from aircraft.png
-else if (!isEnemy && imgPlayer.complete && imgPlayer.naturalWidth > 0 && PLAYER_SPRITES[style]) {
-const s = PLAYER_SPRITES[style];
-
-const colW = imgPlayer.naturalWidth / 5;
-const rowH = imgPlayer.naturalHeight / 4;
-
-const padX = colW * 0.04;
-const padY = rowH * 0.06;
-
-const sx = s.c * colW + padX;
-const sy = s.r * rowH + padY;
-const sw = colW - padX * 2;
-const sh = rowH - padY * 2;
-
-// Auto-fit while preserving the natural proportions of the aircraft
-const spriteAspect = sw / sh;
-let dw = w;
-let dh = w / spriteAspect;
-if (dh > h) {
-dh = h;
-dw = h * spriteAspect;
-}
+ctxTarget.drawImage(src, box.sx, box.sy, box.sw, box.sh, -drawW / 2, -drawH / 2, drawW, drawH);
 
 ctxTarget.drawImage(imgPlayer, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
 drawnFromSprite = true;
