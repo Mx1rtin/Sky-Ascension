@@ -629,10 +629,30 @@ background: rgba(239, 68, 68, 0.3);
 transition: opacity 0.6s ease-in-out;
 opacity: 1;
 }
-
+.wave-banner {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  font-family: 'Segoe UI', -apple-system, Arial, sans-serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #f5d061;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85), 0 0 18px rgba(245, 208, 97, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 999;
+}
+.wave-banner.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
 </style>
 </head>
 <body>
+  <div id="waveBanner" class="wave-banner">WAVE 1</div>
 <!-- SKY ASCENSION TACTICAL INTRO OVERLAY -->
 <div id="sa-intro" aria-hidden="true">
 <div class="sa-intro-box">
@@ -1510,7 +1530,28 @@ let fallingWrecks = [];
 let particles = [];
 let clouds = [];
 let boss = null;
+let waveBannerTimer = 0;
 
+function showWaveBanner(waveNum) {
+  const banner = document.getElementById("waveBanner");
+  if (!banner) return;
+  banner.textContent = `WAVE ${waveNum}`;
+  banner.classList.add("show");
+  clearTimeout(waveBannerTimer);
+  waveBannerTimer = setTimeout(() => {
+    banner.classList.remove("show");
+  }, 1800);
+}
+
+// Slow early pace + steadily increase aircraft count every wave
+function getEnemiesForWave(waveNum) {
+  return 2 + waveNum * 2; // Wave 1 = 4, Wave 2 = 6, Wave 3 = 8, etc.
+}
+
+function getSpawnIntervalForWave(waveNum) {
+  // Starts slower in Wave 1 (2.8s) and gradually speeds up, never faster than 1.0s
+  return Math.max(1.0, 2.8 - (waveNum - 1) * 0.15);
+}
 window.addEventListener("keydown", e => {
 if (listeningAction) {
 e.preventDefault();
