@@ -622,6 +622,9 @@ background: rgba(239, 68, 68, 0.3);
 #homePlaneName,
 #homePreviewCanvas,
 #homeLiveryName,
+#homeCost,
+#homeHp,
+#homeSpeed,
 #homeWeapons {
 transition: opacity 0.6s ease-in-out;
 opacity: 1;
@@ -1242,7 +1245,10 @@ document.getElementById("homeEraTag").textContent = p.era;
 document.getElementById("homePlaneName").textContent = p.name;
 document.getElementById("homeLiveryName").textContent = liv.name;
 document.getElementById("homeWeapons").textContent = getWeaponSummary(p);
-
+document.getElementById("homeCost").textContent = p.cost === 0 ? "Free" : p.cost.toLocaleString() + " RC";
+document.getElementById("homeHp").textContent = p.hp;
+document.getElementById("homeSpeed").textContent = p.speed;
+  
 const previewCanvas = document.getElementById("homePreviewCanvas");
 if (previewCanvas) {
 const pctx = previewCanvas.getContext("2d");
@@ -1278,9 +1284,6 @@ homeScreen.classList.remove("home-fading");
 function renderHome() {
 const p = getEquippedPlane();
 drawHomeShowcasePlane(p);
-document.getElementById("homeRc").textContent = Math.floor(state.credits).toLocaleString() + " RC";
-document.getElementById("homeKills").textContent = state.totalKills.toLocaleString();
-document.getElementById("homeUnlocked").textContent = state.unlocked.length + " / " + PLANES.length;
 updateHeader();
 startHomeShowcase();
 }
