@@ -1878,7 +1878,18 @@ gravity: 0.22
 function hitBox(a, b) {
 return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
+function shrinkBox(r, padXRatio, padYRatio) {
+const px = r.w * padXRatio;
+const py = r.h * padYRatio;
+return { x: r.x + px, y: r.y + py, w: r.w - px * 2, h: r.h - py * 2 };
+}
 
+function crashPlayer() {
+if (!player || player.hp <= 0) return;
+player.invuln = 0;
+damagePlayer(player.hp + 9999);
+}
+  
 function getBombImpact() {
 let bx = player.x + player.w * 0.45;
 let by = player.y + player.h * 0.78;
@@ -2746,8 +2757,8 @@ if (keysDown[k.right]) vx += player.speed * 0.95;
 
 player.pitch += (player.targetPitch - player.pitch) * 0.14;
 player.x = Math.max(20, Math.min(canvas.width - player.w - 40, player.x + vx));
-player.y = Math.max(30, Math.min(SEA_Y - player.h - 12, player.y + vy));
-
+player.y = Math.max(30, Math.min(SEA_Y - player.h + 4, player.y + vy));
+  
 if (player.invuln > 0) player.invuln--;
 
 // Cooldowns
@@ -3129,6 +3140,33 @@ dmg: 22 + wave * 2
 });
 enemies = enemies.filter(e => e.x + e.w > -60);
 
+  // Instant-death collisions: player vs enemy aircraft, ships, and boss
+const pAirBox = shrinkBox(player, 0.16, 0.22);
+
+for (let i = 0; i < enemies.length; i++) {
+const e = enemies[i];
+if (hitBox(pAirBox, shrinkBox(e, 0.16, 0.22))) {
+spawnParticles(e.x + e.w / 2, e.y + e.h / 2, 30, ["#ff4757", "#ffa502", "#ffffff"], 1.8);
+enemies.splice(i, 1);
+crashPlayer();
+return;
+}
+}
+
+for (let i = 0; i < boats.length; i++) {
+const b = boats[i];
+if (hitBox(pAirBox, shrinkBox(b, 0.08, 0.05))) {
+spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 30, ["#ff4757", "#ffa502", "#ffffff"], 1.8);
+crashPlayer();
+return;
+}
+}
+
+if (boss && boss.hp > 0 && hitBox(pAirBox, shrinkBox(boss, 0.08, 0.12))) {
+spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 35, ["#ff4757", "#ffa502", "#ffffff"], 1.9);
+crashPlayer();
+return;
+}
 // Naval ship movement and flak cannons
 boats.forEach(b => {
 b.x -= b.speed;
