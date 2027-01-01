@@ -2392,10 +2392,25 @@ skyGrad.addColorStop(1, getComputedStyle(document.documentElement).getPropertyVa
 ctx.fillStyle = skyGrad;
 ctx.fillRect(0, 0, canvas.width, SEA_Y);
 
-// 2. REALISTIC MULTI-LAYER CLOUDS WITH SOFT LIGHTING
+// 2. REALISTIC MULTI-LAYER CLOUDS WITH SOFT LIGHTING (CACHED FOR 60 FPS)
 clouds.forEach(c => {
-ctx.save();
-ctx.translate(c.x, c.y);
+if (!c.sprite) {
+let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+c.puffs.forEach(p => {
+const padX = p.rx * 1.15 + 6;
+const padY = p.ry * 1.35 + 6;
+if (p.ox - padX < minX) minX = p.ox - padX;
+if (p.ox + padX > maxX) maxX = p.ox + padX;
+if (p.oy - padY < minY) minY = p.oy - padY;
+if (p.oy + padY > maxY) maxY = p.oy + padY;
+});
+const cw = Math.max(2, Math.ceil(maxX - minX));
+const ch = Math.max(2, Math.ceil(maxY - minY));
+const off = document.createElement("canvas");
+off.width = cw;
+off.height = ch;
+const octx = off.getContext("2d");
+octx.translate(-minX, -minY);
 
 // Soft cool underside shadow
 if (c.type !== "wispy") {
@@ -2403,44 +2418,48 @@ c.puffs.forEach(p => {
 const sx = p.ox + 3;
 const sy = p.oy + p.ry * 0.42;
 const sr = Math.max(p.rx, p.ry) * 1.05;
-const gShade = ctx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr);
+const gShade = octx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr);
 gShade.addColorStop(0, `rgba(115, 140, ${c.shadeTint}, ${c.alpha * 0.55})`);
 gShade.addColorStop(1, "rgba(115, 140, 175, 0)");
-ctx.fillStyle = gShade;
-ctx.beginPath();
-ctx.ellipse(sx, sy, p.rx * 1.02, p.ry * 0.85, 0, 0, Math.PI * 2);
-ctx.fill();
+octx.fillStyle = gShade;
+octx.beginPath();
+octx.ellipse(sx, sy, p.rx * 1.02, p.ry * 0.85, 0, 0, Math.PI * 2);
+octx.fill();
 });
 }
 
 // Main feathered cloud body
 c.puffs.forEach(p => {
 const rad = Math.max(p.rx, p.ry);
-const gBody = ctx.createRadialGradient(p.ox - p.rx * 0.15, p.oy - p.ry * 0.25, rad * 0.08, p.ox, p.oy, rad);
+const gBody = octx.createRadialGradient(p.ox - p.rx * 0.15, p.oy - p.ry * 0.25, rad * 0.08, p.ox, p.oy, rad);
 gBody.addColorStop(0, `rgba(255, 255, 255, ${c.alpha})`);
 gBody.addColorStop(0.55, `rgba(232, 242, 252, ${c.alpha * 0.72})`);
 gBody.addColorStop(1, "rgba(220, 235, 250, 0)");
-ctx.fillStyle = gBody;
-ctx.beginPath();
-ctx.ellipse(p.ox, p.oy, p.rx, p.ry, 0, 0, Math.PI * 2);
-ctx.fill();
+octx.fillStyle = gBody;
+octx.beginPath();
+octx.ellipse(p.ox, p.oy, p.rx, p.ry, 0, 0, Math.PI * 2);
+octx.fill();
 });
 
 // Warm sunlit top rim
 if (c.type !== "wispy") {
 c.puffs.forEach(p => {
 const rad = Math.max(p.rx, p.ry) * 0.72;
-const gTop = ctx.createRadialGradient(p.ox - p.rx * 0.18, p.oy - p.ry * 0.45, rad * 0.05, p.ox, p.oy - p.ry * 0.28, rad);
+const gTop = octx.createRadialGradient(p.ox - p.rx * 0.18, p.oy - p.ry * 0.45, rad * 0.05, p.ox, p.oy - p.ry * 0.28, rad);
 gTop.addColorStop(0, `rgba(255, 252, 244, ${c.alpha * 0.85})`);
 gTop.addColorStop(1, "rgba(255, 252, 244, 0)");
-ctx.fillStyle = gTop;
-ctx.beginPath();
-ctx.ellipse(p.ox - p.rx * 0.08, p.oy - p.ry * 0.28, p.rx * 0.78, p.ry * 0.62, 0, 0, Math.PI * 2);
-ctx.fill();
+octx.fillStyle = gTop;
+octx.beginPath();
+octx.ellipse(p.ox - p.rx * 0.08, p.oy - p.ry * 0.28, p.rx * 0.78, p.ry * 0.62, 0, 0, Math.PI * 2);
+octx.fill();
 });
 }
 
-ctx.restore();
+c.sprite = off;
+c.spriteOffX = minX;
+c.spriteOffY = minY;
+}
+ctx.drawImage(c.sprite, c.x + c.spriteOffX, c.y + c.spriteOffY);
 });
   
 // 3. REALISTIC LIVING OCEAN: HORIZON HAZE, PARALLAX SWELLS, SHIMMER & FOAM
@@ -2967,7 +2986,10 @@ c.x -= c.speed;
 if (c.x + c.w < 0) {
 c.x = canvas.width + 50;
 c.y = 20 + Math.random() * 220;
-  // Update big aircraft explosions
+}
+});
+
+// Update big aircraft explosions
 for (let i = explosions.length - 1; i >= 0; i--) {
 const ex = explosions[i];
 ex.age++;
@@ -2998,8 +3020,6 @@ sp.vx *= 0.98;
 });
 if (ex.age >= ex.maxAge) explosions.splice(i, 1);
 }
-}
-});
 
 // Controls input & flight dynamics
 const k = state.keybinds;
@@ -3596,8 +3616,8 @@ animId = requestAnimationFrame(combatLoop);
 
 function killEnemy(idx) {
 const e = enemies[idx];
-spawnBigExplosion(e.x + e.w / 2, e.y + e.h / 2, 1.15);
 if (!e) return;
+spawnBigExplosion(e.x + e.w / 2, e.y + e.h / 2, 1.15);
 
 spawnParticles(e.x + e.w * 0.5, e.y + e.h * 0.5, 34, ["#ff4757", "#ffa502", "#fde047", "#1e293b"], 1.8);
 triggerScreenShake(4.5);
