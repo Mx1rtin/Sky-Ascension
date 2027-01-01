@@ -2046,9 +2046,27 @@ ctxTarget.rotate(-(pitch || 0));
 
 let drawnFromSprite = false;
 
-// 1. Enemy Aircraft: sliced with tailored margins per plane
+// 1. Enemy Aircraft: auto-cropped from cleaned Enemy-Aircraft.png
+if (isEnemy && imgEnemy.complete && imgEnemy.naturalWidth > 0) {
+if (!enemyCleanReady) prepEnemySpriteSheet();
+
+const eraIdx = player ? player.plane.eraIndex : 0;
+const pool = ENEMY_ERAS[eraIdx] || ENEMY_ERAS[0];
+const match = pool.find(e => e.style === style) || pool[0];
+const key = match.row + "_" + match.col;
+
+const colW = imgEnemy.naturalWidth / 5;
+const rowH = imgEnemy.naturalHeight / 4;
+const pad = ENEMY_SPRITE_BOXES[key] || { padL: 0.02, padR: 0.08, padT: 0.05, padB: 0.05 };
+const fallbackBox = {
+sx: match.col * colW + colW * pad.padL,
+sy: match.row * rowH + rowH * pad.padT,
+sw: colW * (1 - pad.padL - pad.padR),
+sh: rowH * (1 - pad.padT - pad.padB)
+};
+
 const src = enemyCleanReady ? enemyCleanCanvas : imgEnemy;
-const box = (enemyAutoBoxes && enemyAutoBoxes[enemyIdx]) ? enemyAutoBoxes[enemyIdx] : fallbackBox;
+const box = (enemyAutoBoxes && enemyAutoBoxes[key]) ? enemyAutoBoxes[key] : fallbackBox;
 const aspect = box.sw / box.sh;
 let drawW = w;
 let drawH = w / aspect;
@@ -2056,7 +2074,33 @@ if (drawH > h) {
 drawH = h;
 drawW = h * aspect;
 }
+
 ctxTarget.drawImage(src, box.sx, box.sy, box.sw, box.sh, -drawW / 2, -drawH / 2, drawW, drawH);
+drawnFromSprite = true;
+}
+// 2. Player Aircraft: sliced from aircraft.png
+else if (!isEnemy && imgPlayer.complete && imgPlayer.naturalWidth > 0 && PLAYER_SPRITES[style]) {
+const s = PLAYER_SPRITES[style];
+
+const colW = imgPlayer.naturalWidth / 5;
+const rowH = imgPlayer.naturalHeight / 4;
+
+const padX = colW * 0.04;
+const padY = rowH * 0.06;
+
+const sx = s.c * colW + padX;
+const sy = s.r * rowH + padY;
+const sw = colW - padX * 2;
+const sh = rowH - padY * 2;
+
+// Auto-fit while preserving the natural proportions of the aircraft
+const spriteAspect = sw / sh;
+let dw = w;
+let dh = w / spriteAspect;
+if (dh > h) {
+dh = h;
+dw = h * spriteAspect;
+}
 
 ctxTarget.drawImage(imgPlayer, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
 drawnFromSprite = true;
