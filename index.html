@@ -2046,7 +2046,64 @@ enemyCleanReady = true;
 }
 }
 imgEnemy.onload = prepEnemySpriteSheet;
+let playerAutoBoxes = {};
+let playerBoxesReady = false;
 
+function prepPlayerSpriteSheet() {
+if (playerBoxesReady || !imgPlayer.complete || !imgPlayer.naturalWidth) return;
+const W = imgPlayer.naturalWidth;
+const H = imgPlayer.naturalHeight;
+const c = document.createElement("canvas");
+c.width = W;
+c.height = H;
+const ctxP = c.getContext("2d");
+ctxP.drawImage(imgPlayer, 0, 0);
+const data = ctxP.getImageData(0, 0, W, H).data;
+
+const colW = W / 5;
+const rowH = H / 4;
+
+for (let r = 0; r < 4; r++) {
+for (let col = 0; col < 5; col++) {
+const x0 = Math.floor(col * colW + colW * 0.02);
+const x1 = Math.ceil((col + 1) * colW - colW * 0.02);
+const y0 = Math.floor(r * rowH + rowH * 0.02);
+const y1 = Math.ceil((r + 1) * rowH - rowH * 0.02);
+
+let minX = x1, maxX = x0, minY = y1, maxY = y0;
+let found = false;
+
+for (let y = y0; y < y1; y++) {
+for (let x = x0; x < x1; x++) {
+const a = data[(y * W + x) * 4 + 3];
+if (a > 20) {
+if (x < minX) minX = x;
+if (x > maxX) maxX = x;
+if (y < minY) minY = y;
+if (y > maxY) maxY = y;
+found = true;
+}
+}
+}
+
+if (found && maxX > minX && maxY > minY) {
+const pad = 2;
+const sx = Math.max(0, minX - pad);
+const sy = Math.max(0, minY - pad);
+const ex = Math.min(W - 1, maxX + pad);
+const ey = Math.min(H - 1, maxY + pad);
+playerAutoBoxes[r + "_" + col] = {
+sx: sx,
+sy: sy,
+sw: ex - sx + 1,
+sh: ey - sy + 1
+};
+}
+}
+}
+playerBoxesReady = true;
+}
+imgPlayer.addEventListener("load", prepPlayerSpriteSheet);
 // Exact coordinate padding map for all 20 enemy planes in Enemy-Aircraft.png
 // Since planes face left: padL protects the nose, padR cuts off neighbor tails to the right
 const ENEMY_SPRITE_BOXES = {
@@ -2127,21 +2184,25 @@ drawnFromSprite = true;
 }
 // 2. Player Aircraft: sliced from aircraft.png
 else if (!isEnemy && imgPlayer.complete && imgPlayer.naturalWidth > 0 && PLAYER_SPRITES[style]) {
+if (!playerBoxesReady) prepPlayerSpriteSheet();
 const s = PLAYER_SPRITES[style];
 
 const colW = imgPlayer.naturalWidth / 5;
 const rowH = imgPlayer.naturalHeight / 4;
-
 const padX = colW * 0.04;
 const padY = rowH * 0.06;
+const fallbackBox = {
+sx: s.c * colW + padX,
+sy: s.r * rowH + padY,
+sw: colW - padX * 2,
+sh: rowH - padY * 2
+};
 
-const sx = s.c * colW + padX;
-const sy = s.r * rowH + padY;
-const sw = colW - padX * 2;
-const sh = rowH - padY * 2;
+const pKey = s.r + "_" + s.c;
+const box = (playerAutoBoxes && playerAutoBoxes[pKey]) ? playerAutoBoxes[pKey] : fallbackBox;
 
 // Auto-fit while preserving the natural proportions of the aircraft
-const spriteAspect = sw / sh;
+const spriteAspect = box.sw / box.sh;
 let dw = w;
 let dh = w / spriteAspect;
 if (dh > h) {
@@ -2149,10 +2210,10 @@ dh = h;
 dw = h * spriteAspect;
 }
 
-ctxTarget.drawImage(imgPlayer, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
+ctxTarget.drawImage(imgPlayer, box.sx, box.sy, box.sw, box.sh, -dw / 2, -dh / 2, dw, dh);
 drawnFromSprite = true;
 }
-
+  
 ctxTarget.restore();
 }
 
