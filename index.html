@@ -1389,6 +1389,11 @@ renderHangar();
 }
 
 function renderHangar() {
+const equippedPlane = getEquippedPlane();
+const upHeading = document.getElementById("upgradeHeading");
+if (upHeading) upHeading.textContent = `Equipped Aircraft Upgrades — ${equippedPlane.name}`;
+const up = getPlaneUpgrades(equippedPlane.id);
+
 const upGrid = document.getElementById("upgradeGrid");
 const upDefs = [
 { key: "armor", title: "Reinforced Airframe", desc: "+30 Max HP per tier", base: 100 },
@@ -1397,7 +1402,7 @@ const upDefs = [
 ];
 
 upGrid.innerHTML = upDefs.map(u => {
-const lvl = state.upgrades[u.key] || 0;
+const lvl = up[u.key] || 0;
 const cost = u.base * (lvl + 1);
 const maxed = lvl >= 5;
 const disabled = maxed || state.credits < cost ? "disabled" : "";
@@ -1486,9 +1491,10 @@ renderHome();
 }
 
 function buyUpgrade(key, cost) {
-if (state.upgrades[key] >= 5 || state.credits < cost) return;
+const up = getPlaneUpgrades(state.equipped);
+if ((up[key] || 0) >= 5 || state.credits < cost) return;
 state.credits -= cost;
-state.upgrades[key]++;
+up[key] = (up[key] || 0) + 1;
 saveState();
 renderHangar();
 }
@@ -1670,9 +1676,10 @@ function startCombat() {
 stopCombatLoop();
 const p = getEquippedPlane();
 const liv = getPlaneLivery(p);
-const maxHp = p.hp + (state.upgrades.armor || 0) * 30;
-const speed = p.speed + (state.upgrades.engine || 0) * 0.45;
-const dmgMult = 1 + (state.upgrades.weapons || 0) * 0.2;
+const up = getPlaneUpgrades(p.id);
+const maxHp = p.hp + (up.armor || 0) * 30;
+const speed = p.speed + (up.engine || 0) * 0.45;
+const dmgMult = 1 + (up.weapons || 0) * 0.2;
 
 player = {
 plane: p,
