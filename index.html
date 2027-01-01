@@ -1623,8 +1623,6 @@ document.getElementById("controlsHint").textContent = parts.join("   |   ");
 }
 
 function startCombat() {
-spawnBigExplosion(player.x + player.w / 2, player.y + player.h / 2, 1.35);
-drawCombat();
 stopCombatLoop();
 const p = getEquippedPlane();
 const liv = getPlaneLivery(p);
@@ -2030,6 +2028,8 @@ player.hp = 0;
 triggerScreenShake(18);
 spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 45, ["#ff4757", "#ffa502", "#ffffff", "#1e293b"], 2.0);
 saveState();
+spawnBigExplosion(player.x + player.w / 2, player.y + player.h / 2, 1.35);
+drawCombat();
 stopCombatLoop();
 updateHud();
 setTimeout(() => {
@@ -2510,7 +2510,7 @@ const drift = 22 + depthRatio * 48;
 const gx = ((i * 73.7 - oceanTime * drift) % (canvas.width + 60) + (canvas.width + 60)) % (canvas.width + 60) - 30;
 const shimmer = 0.5 + 0.5 * Math.sin(oceanTime * 3.4 + i * 2.1);
 const gw = (10 + depthRatio * 24) * (0.65 + shimmer * 0.5);
-ctx.fillStyle = `rgba(224, 245, 255, ${(0.07 + shimmer * 0.22) * (ctx.fillStyle = `rgba(224, 245, 255, ${(0.07 + shimmer * 0.22) * (0.45 + depthRatio * 0.55)})`;
+ctx.fillStyle = `rgba(224, 245, 255, ${(0.07 + shimmer * 0.22) * (0.45 + depthRatio * 0.55)})`;
 ctx.fillRect(gx - gw / 2, gy, gw, 1.5 + depthRatio * 1.4);
 }
 
