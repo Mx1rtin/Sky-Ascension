@@ -619,14 +619,12 @@ background: rgba(239, 68, 68, 0.3);
 transition: opacity 0.6s ease-in-out;
 opacity: 1;
 }
-#screen-home.home-fading #homeEraTag,
-#screen-home.home-fading #homePlaneName,
-#screen-home.home-fading #homePreviewCanvas,
-#screen-home.home-fading #homeLiveryName,
-#screen-home.home-fading #homeWeapons {
-opacity: 0;
+/* Smooth homepage aircraft showcase fade */
+#screen-home .hero-card {
+  transition: opacity 0.6s ease-in-out;
+  opacity: 1;
 }
-.home-showcase-fade.is-fading {
+#screen-home.home-fading .hero-card {
   opacity: 0;
 }
 </style>
