@@ -1530,27 +1530,27 @@ let fallingWrecks = [];
 let particles = [];
 let clouds = [];
 let boss = null;
-let waveBannerTimer = 0;
+let waveBannerTimer = null;
+let waveSpawned = 0;
+let waveTarget = 4;
 
-function showWaveBanner(waveNum) {
-  const banner = document.getElementById("waveBanner");
-  if (!banner) return;
-  banner.textContent = `WAVE ${waveNum}`;
-  banner.classList.add("show");
-  clearTimeout(waveBannerTimer);
-  waveBannerTimer = setTimeout(() => {
-    banner.classList.remove("show");
-  }, 1800);
+function showWaveBanner(text) {
+const banner = document.getElementById("waveBanner");
+if (!banner) return;
+banner.textContent = text;
+banner.classList.add("show");
+clearTimeout(waveBannerTimer);
+waveBannerTimer = setTimeout(() => {
+banner.classList.remove("show");
+}, 1800);
 }
 
-// Slow early pace + steadily increase aircraft count every wave
 function getEnemiesForWave(waveNum) {
-  return 2 + waveNum * 2; // Wave 1 = 4, Wave 2 = 6, Wave 3 = 8, etc.
+return 2 + waveNum * 2; // Wave 1 = 4, Wave 2 = 6, Wave 3 = 8, etc.
 }
 
-function getSpawnIntervalForWave(waveNum) {
-  // Starts slower in Wave 1 (2.8s) and gradually speeds up, never faster than 1.0s
-  return Math.max(1.0, 2.8 - (waveNum - 1) * 0.15);
+function getSpawnDelayForWave(waveNum) {
+return Math.max(65, 165 - (waveNum - 1) * 10); // Slower early waves, speeds up each wave
 }
 window.addEventListener("keydown", e => {
 if (listeningAction) {
@@ -1659,13 +1659,16 @@ isFront: isFront
 }
 
 wave = 1;
+waveSpawned = 0;
+waveTarget = getEnemiesForWave(wave);
 runKills = 0;
 runCredits = 0;
-spawnTimer = 25;
+spawnTimer = 90;
 boatTimer = 130;
 combatActive = true;
 document.getElementById("bossHud").classList.remove("active");
 document.getElementById("bossBanner").classList.remove("show");
+showWaveBanner("WAVE 1");
 updateControlsHint();
 updateHud();
 combatLoop();
@@ -1698,8 +1701,8 @@ enemies.push({
 name: tpl.name,
 x: canvas.width + 50,
 y: 45 + Math.random() * (SEA_Y - 140),
-w: tpl.isHeli ? 176 : 160,
-h: tpl.isHeli ? 76 : 64,
+w: player.w,
+h: player.h,
 hp: Math.round(tpl.hp * scale),
 maxHp: Math.round(tpl.hp * scale),
 speed: tpl.speed + Math.min(1.8, wave * 0.12),
@@ -3169,26 +3172,33 @@ particles = particles.filter(p => p.life > 0);
 
 // Wave spawners & Boss progression trigger
 if (!boss) {
+if (waveSpawned < waveTarget) {
 spawnTimer--;
 if (spawnTimer <= 0) {
 spawnEnemy();
-spawnTimer = Math.max(40, 105 - wave * 5);
+waveSpawned++;
+spawnTimer = getSpawnDelayForWave(wave);
+}
+} else if (enemies.length === 0) {
+wave++;
+waveSpawned = 0;
+waveTarget = getEnemiesForWave(wave);
+spawnTimer = 110;
+if (wave === 10 && !boss) {
+showWaveBanner("WAVE 10 - BOSS");
+spawnBoss();
+} else {
+showWaveBanner("WAVE " + wave);
+}
+updateHud();
 }
 
 if (player.plane.boats) {
 boatTimer--;
 if (boatTimer <= 0) {
 spawnBoat();
-boatTimer = 210 + Math.floor(Math.random() * 110);
+boatTimer = 240 + Math.floor(Math.random() * 120);
 }
-}
-
-if (runKills >= wave * 5) {
-wave++;
-if (wave === 10 && !boss) {
-spawnBoss();
-}
-updateHud();
 }
 }
 
