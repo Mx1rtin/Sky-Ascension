@@ -649,6 +649,35 @@ opacity: 1;
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
+    /* Nearly full-screen combat arena */
+main:has(#screen-combat.active) {
+max-width: none;
+padding: 8px 16px;
+}
+#screen-combat .combat-wrap {
+width: 100%;
+gap: 8px;
+}
+#screen-combat .hud-bar,
+#screen-combat .boss-hud-bar {
+max-width: min(96vw, calc((100vh - 150px) * 980 / 540));
+padding: 7px 16px;
+}
+#screen-combat canvas#gameCanvas {
+width: min(96vw, calc((100vh - 150px) * 980 / 540));
+max-width: none;
+height: auto;
+max-height: calc(100vh - 150px);
+}
+#screen-combat .combat-wrap:has(.boss-hud-bar.active) .hud-bar,
+#screen-combat .combat-wrap:has(.boss-hud-bar.active) .boss-hud-bar,
+#screen-combat .combat-wrap:has(.boss-hud-bar.active) canvas#gameCanvas {
+max-width: min(96vw, calc((100vh - 205px) * 980 / 540));
+}
+#screen-combat .combat-wrap:has(.boss-hud-bar.active) canvas#gameCanvas {
+width: min(96vw, calc((100vh - 205px) * 980 / 540));
+max-height: calc(100vh - 205px);
+}
 </style>
 </head>
 <body>
