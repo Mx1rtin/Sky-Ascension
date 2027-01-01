@@ -1557,6 +1557,7 @@ let sinkingBoats = [];
 let enemyBullets = [];
 let fallingWrecks = [];
 let particles = [];
+let explosions = [];
 let clouds = [];
 let boss = null;
 let waveBannerTimer = null;
@@ -1622,6 +1623,8 @@ document.getElementById("controlsHint").textContent = parts.join("   |   ");
 }
 
 function startCombat() {
+spawnBigExplosion(player.x + player.w / 2, player.y + player.h / 2, 1.35);
+drawCombat();
 stopCombatLoop();
 const p = getEquippedPlane();
 const liv = getPlaneLivery(p);
@@ -1663,29 +1666,52 @@ sinkingBoats = [];
 enemyBullets = [];
 fallingWrecks = [];
 particles = [];
+explosions = [];
 clouds = [];
 boss = null;
 screenShake = 0;
 
-// Realistic volumetric cloud clusters (multi-depth parallax)
-for (let i = 0; i < 14; i++) {
-const isFront = i % 2 === 0;
+// Varied realistic multi-layer clouds (high wisps, mid cumulus, foreground banks)
+for (let i = 0; i < 15; i++) {
+const layer = i < 5 ? 0 : (i < 11 ? 1 : 2);
+const isFront = layer === 2;
+const type = layer === 0 ? "wispy" : (Math.random() < 0.45 ? "tower" : "cumulus");
+const baseScale = layer === 0 ? (0.65 + Math.random() * 0.45) : (layer === 1 ? (0.85 + Math.random() * 0.55) : (1.1 + Math.random() * 0.55));
+const puffCount = type === "wispy" ? (4 + Math.floor(Math.random() * 3)) : (5 + Math.floor(Math.random() * 4));
+const span = (type === "wispy" ? 130 : 95) * baseScale;
+const puffs = [];
+
+for (let j = 0; j < puffCount; j++) {
+const t = puffCount === 1 ? 0.5 : j / (puffCount - 1);
+const arch = Math.sin(t * Math.PI);
+const ox = (t - 0.5) * span + (Math.random() - 0.5) * 18 * baseScale;
+const lift = type === "tower" ? (arch * 30 + Math.random() * 16) : (type === "wispy" ? (Math.random() - 0.5) * 8 : arch * 18 + Math.random() * 10);
+const oy = (type === "wispy" ? 0 : 8 * baseScale) - lift * baseScale;
+const r = (type === "wispy" ? (18 + Math.random() * 16) : (18 + arch * 22 + Math.random() * 12)) * baseScale;
+puffs.push({
+ox: ox,
+oy: oy,
+rx: r * (type === "wispy" ? (2.1 + Math.random() * 0.7) : (1.15 + Math.random() * 0.35)),
+ry: r * (type === "wispy" ? (0.38 + Math.random() * 0.18) : (0.72 + Math.random() * 0.25)),
+r: r
+});
+}
+
 clouds.push({
 x: Math.random() * canvas.width,
-y: 20 + Math.random() * 220,
-w: 120 + Math.random() * 160,
-h: 32 + Math.random() * 44,
-puffs: [
-{ ox: -35, oy: 6, r: 24 },
-{ ox: -12, oy: -8, r: 32 },
-{ ox: 15, oy: -4, r: 28 },
-{ ox: 38, oy: 8, r: 22 }
-],
-speed: isFront ? (0.9 + Math.random() * 0.7) : (0.4 + Math.random() * 0.4),
-alpha: isFront ? 0.38 : 0.22,
+y: layer === 0 ? (18 + Math.random() * 95) : (layer === 1 ? (65 + Math.random() * 130) : (105 + Math.random() * 125)),
+w: span * 1.4,
+h: 48 * baseScale,
+puffs: puffs,
+layer: layer,
+type: type,
+shadeTint: 165 + Math.floor(Math.random() * 25),
+speed: layer === 0 ? (0.22 + Math.random() * 0.22) : (layer === 1 ? (0.5 + Math.random() * 0.35) : (0.95 + Math.random() * 0.55)),
+alpha: layer === 0 ? (0.16 + Math.random() * 0.12) : (layer === 1 ? (0.3 + Math.random() * 0.16) : (0.44 + Math.random() * 0.18)),
 isFront: isFront
 });
 }
+clouds.sort((a, b) => a.layer - b.layer);
 
 wave = 1;
 waveSpawned = 0;
@@ -1859,6 +1885,74 @@ gravity: 0.06
 }
 }
 
+  function spawnBigExplosion(x, y, scale) {
+const s = scale || 1;
+const fireballs = [];
+const smokes = [];
+const sparks = [];
+
+for (let i = 0; i < 14; i++) {
+const ang = Math.random() * Math.PI * 2;
+const spd = (0.6 + Math.random() * 3.4) * s;
+fireballs.push({
+x: x + (Math.random() - 0.5) * 18 * s,
+y: y + (Math.random() - 0.5) * 14 * s,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd - 0.3,
+r: (14 + Math.random() * 24) * s,
+grow: (0.7 + Math.random() * 1.1) * s,
+delay: Math.floor(Math.random() * 7),
+life: 24 + Math.floor(Math.random() * 20),
+age: 0,
+hot: Math.random()
+});
+}
+
+for (let i = 0; i < 16; i++) {
+const ang = Math.random() * Math.PI * 2;
+const spd = (0.4 + Math.random() * 2.2) * s;
+smokes.push({
+x: x + (Math.random() - 0.5) * 26 * s,
+y: y + (Math.random() - 0.5) * 18 * s,
+vx: Math.cos(ang) * spd - 0.45,
+vy: Math.sin(ang) * spd - (0.35 + Math.random() * 0.6),
+r: (16 + Math.random() * 22) * s,
+grow: (0.45 + Math.random() * 0.65) * s,
+life: 52 + Math.floor(Math.random() * 36),
+age: 0,
+shade: 28 + Math.floor(Math.random() * 38)
+});
+}
+
+for (let i = 0; i < 28; i++) {
+const ang = Math.random() * Math.PI * 2;
+const spd = (2.8 + Math.random() * 7.2) * s;
+sparks.push({
+x: x,
+y: y,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd - 1.2,
+life: 20 + Math.floor(Math.random() * 28),
+age: 0,
+color: Math.random() < 0.5 ? "#fff3b0" : (Math.random() < 0.7 ? "#ff9f1c" : "#ff4d2e")
+});
+}
+
+explosions.push({
+x: x,
+y: y,
+scale: s,
+age: 0,
+maxAge: 92,
+ringMax: 95 * s,
+fireballs: fireballs,
+smokes: smokes,
+sparks: sparks
+});
+
+screenShake = Math.max(screenShake, 10 * s);
+}
+  
 function spawnSplash(x, y) {
 for (let i = 0; i < 28; i++) {
 particles.push({
@@ -1887,6 +1981,7 @@ return { x: r.x + px, y: r.y + py, w: r.w - px * 2, h: r.h - py * 2 };
 function crashPlayer() {
 if (!player || player.hp <= 0) return;
 player.invuln = 0;
+spawnBigExplosion(player.x + player.w / 2, player.y + player.h / 2, 1.35);
 damagePlayer(player.hp + 9999);
 }
   
@@ -2297,84 +2392,144 @@ skyGrad.addColorStop(1, getComputedStyle(document.documentElement).getPropertyVa
 ctx.fillStyle = skyGrad;
 ctx.fillRect(0, 0, canvas.width, SEA_Y);
 
-// 2. REALISTIC VOLUMETRIC MULTI-DEPTH CLOUDS
+// 2. REALISTIC MULTI-LAYER CLOUDS WITH SOFT LIGHTING
 clouds.forEach(c => {
 ctx.save();
 ctx.translate(c.x, c.y);
 
-// Darker underside shade
-ctx.fillStyle = `rgba(180, 205, 230, ${c.alpha * 0.6})`;
+// Soft cool underside shadow
+if (c.type !== "wispy") {
 c.puffs.forEach(p => {
+const sx = p.ox + 3;
+const sy = p.oy + p.ry * 0.42;
+const sr = Math.max(p.rx, p.ry) * 1.05;
+const gShade = ctx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr);
+gShade.addColorStop(0, `rgba(115, 140, ${c.shadeTint}, ${c.alpha * 0.55})`);
+gShade.addColorStop(1, "rgba(115, 140, 175, 0)");
+ctx.fillStyle = gShade;
 ctx.beginPath();
-ctx.arc(p.ox, p.oy + 4, p.r * 1.05, 0, Math.PI * 2);
+ctx.ellipse(sx, sy, p.rx * 1.02, p.ry * 0.85, 0, 0, Math.PI * 2);
+ctx.fill();
+});
+}
+
+// Main feathered cloud body
+c.puffs.forEach(p => {
+const rad = Math.max(p.rx, p.ry);
+const gBody = ctx.createRadialGradient(p.ox - p.rx * 0.15, p.oy - p.ry * 0.25, rad * 0.08, p.ox, p.oy, rad);
+gBody.addColorStop(0, `rgba(255, 255, 255, ${c.alpha})`);
+gBody.addColorStop(0.55, `rgba(232, 242, 252, ${c.alpha * 0.72})`);
+gBody.addColorStop(1, "rgba(220, 235, 250, 0)");
+ctx.fillStyle = gBody;
+ctx.beginPath();
+ctx.ellipse(p.ox, p.oy, p.rx, p.ry, 0, 0, Math.PI * 2);
 ctx.fill();
 });
 
-// Sunlit bright cloud body
-ctx.fillStyle = `rgba(248, 252, 255, ${c.alpha})`;
+// Warm sunlit top rim
+if (c.type !== "wispy") {
 c.puffs.forEach(p => {
+const rad = Math.max(p.rx, p.ry) * 0.72;
+const gTop = ctx.createRadialGradient(p.ox - p.rx * 0.18, p.oy - p.ry * 0.45, rad * 0.05, p.ox, p.oy - p.ry * 0.28, rad);
+gTop.addColorStop(0, `rgba(255, 252, 244, ${c.alpha * 0.85})`);
+gTop.addColorStop(1, "rgba(255, 252, 244, 0)");
+ctx.fillStyle = gTop;
 ctx.beginPath();
-ctx.arc(p.ox, p.oy, p.r, 0, Math.PI * 2);
+ctx.ellipse(p.ox - p.rx * 0.08, p.oy - p.ry * 0.28, p.rx * 0.78, p.ry * 0.62, 0, 0, Math.PI * 2);
 ctx.fill();
 });
-
-// Top soft silver highlight
-ctx.fillStyle = `rgba(255, 255, 255, ${c.alpha * 0.75})`;
-c.puffs.forEach(p => {
-ctx.beginPath();
-ctx.arc(p.ox - 2, p.oy - 4, p.r * 0.65, 0, Math.PI * 2);
-ctx.fill();
-});
+}
 
 ctx.restore();
 });
-
-// 3. LIVING OCEAN: MULTI-DEPTH SWELLS & BREAKING FOAM CRESTS
+  
+// 3. REALISTIC LIVING OCEAN: HORIZON HAZE, PARALLAX SWELLS, SHIMMER & FOAM
 const seaDeep = getComputedStyle(document.documentElement).getPropertyValue("--sea-deep").trim() || "#022038";
 const seaMid = getComputedStyle(document.documentElement).getPropertyValue("--sea-mid").trim() || "#05416b";
 const seaWave = getComputedStyle(document.documentElement).getPropertyValue("--sea-wave").trim() || "#38bdf8";
 const seaFoam = getComputedStyle(document.documentElement).getPropertyValue("--sea-foam").trim() || "#e0f2fe";
 
-const oceanGrad = ctx.createLinearGradient(0, SEA_Y, 0, canvas.height);
-oceanGrad.addColorStop(0, seaMid);
-oceanGrad.addColorStop(0.35, seaDeep);
-oceanGrad.addColorStop(1, "#011220");
-ctx.fillStyle = oceanGrad;
-ctx.fillRect(0, SEA_Y, canvas.width, canvas.height - SEA_Y);
+// Soft atmospheric horizon mist blending sky and sea
+const mistGrad = ctx.createLinearGradient(0, SEA_Y - 26, 0, SEA_Y + 12);
+mistGrad.addColorStop(0, "rgba(200, 226, 248, 0)");
+mistGrad.addColorStop(0.65, "rgba(200, 226, 248, 0.22)");
+mistGrad.addColorStop(1, "rgba(200, 226, 248, 0)");
+ctx.fillStyle = mistGrad;
+ctx.fillRect(0, SEA_Y - 26, canvas.width, 38);
 
-// Background deep rolling wave swell
-ctx.fillStyle = "rgba(5, 65, 107, 0.45)";
+// Deep ocean base gradient
+const oceanGrad = ctx.createLinearGradient(0, SEA_Y - 4, 0, canvas.height);
+oceanGrad.addColorStop(0, seaMid);
+oceanGrad.addColorStop(0.28, seaDeep);
+oceanGrad.addColorStop(0.75, "#02182b");
+oceanGrad.addColorStop(1, "#010c17");
+ctx.fillStyle = oceanGrad;
+ctx.fillRect(0, SEA_Y - 2, canvas.width, canvas.height - SEA_Y + 2);
+
+// Layered parallax ocean swells (far to near)
+const swellLayers = [
+{ yOff: -3, amp1: 2.8, amp2: 1.4, f1: 0.015, f2: 0.032, spd: 16, color: "rgba(18, 92, 145, 0.42)", crest: "rgba(186, 230, 253, 0.22)", lw: 1.1 },
+{ yOff: 9, amp1: 4.2, amp2: 2.1, f1: 0.02, f2: 0.041, spd: 28, color: "rgba(6, 56, 94, 0.56)", crest: "rgba(125, 211, 252, 0.34)", lw: 1.5 },
+{ yOff: 26, amp1: 5.5, amp2: 2.8, f1: 0.024, f2: 0.017, spd: 44, color: "rgba(3, 38, 68, 0.68)", crest: seaWave, lw: 1.9 },
+{ yOff: 52, amp1: 6.4, amp2: 3.0, f1: 0.019, f2: 0.035, spd: 62, color: "rgba(2, 22, 42, 0.78)", crest: "rgba(147, 197, 253, 0.28)", lw: 1.6 }
+];
+
+swellLayers.forEach((sl, idx) => {
 ctx.beginPath();
 ctx.moveTo(0, canvas.height);
-for (let x = 0; x <= canvas.width; x += 16) {
-const wy = SEA_Y - 2 + Math.sin((x + oceanTime * 28) * 0.018) * 6;
+for (let x = 0; x <= canvas.width; x += 12) {
+const wy = SEA_Y + sl.yOff
++ Math.sin(x * sl.f1 + oceanTime * (sl.spd * 0.055)) * sl.amp1
++ Math.cos(x * sl.f2 - oceanTime * (sl.spd * 0.038) + idx * 1.4) * sl.amp2;
 ctx.lineTo(x, wy);
 }
 ctx.lineTo(canvas.width, canvas.height);
 ctx.closePath();
+ctx.fillStyle = sl.color;
 ctx.fill();
 
-// Foreground primary ocean wave line
-ctx.strokeStyle = seaWave;
-ctx.lineWidth = 2.6;
+// Subtle sunlit wave crest highlight
 ctx.beginPath();
-for (let x = 0; x <= canvas.width; x += 10) {
-const wy = SEA_Y + Math.sin((x + oceanTime * 45) * 0.024) * 4.8 + Math.cos((x - oceanTime * 30) * 0.016) * 3.2;
+for (let x = 0; x <= canvas.width; x += 12) {
+const wy = SEA_Y + sl.yOff
++ Math.sin(x * sl.f1 + oceanTime * (sl.spd * 0.055)) * sl.amp1
++ Math.cos(x * sl.f2 - oceanTime * (sl.spd * 0.038) + idx * 1.4) * sl.amp2;
 if (x === 0) ctx.moveTo(x, wy);
 else ctx.lineTo(x, wy);
 }
+ctx.strokeStyle = sl.crest;
+ctx.lineWidth = sl.lw;
 ctx.stroke();
+});
 
-// Animated whitecap foam crests
-ctx.fillStyle = seaFoam;
-for (let x = 12; x < canvas.width; x += 48) {
-const fx = (x - (oceanTime * 36) % canvas.width + canvas.width) % canvas.width;
-const fy = SEA_Y + Math.sin((fx + oceanTime * 45) * 0.024) * 4.8 + Math.cos((fx - oceanTime * 30) * 0.016) * 3.2;
-ctx.beginPath();
-ctx.ellipse(fx, fy - 1.2, 11, 2.5, 0, 0, Math.PI * 2);
-ctx.fill();
+// Animated sunlight specular glints shimmering across the surface
+for (let i = 0; i < 34; i++) {
+const depthRatio = (i % 7) / 6;
+const gy = SEA_Y + 4 + depthRatio * (canvas.height - SEA_Y - 14);
+const drift = 22 + depthRatio * 48;
+const gx = ((i * 73.7 - oceanTime * drift) % (canvas.width + 60) + (canvas.width + 60)) % (canvas.width + 60) - 30;
+const shimmer = 0.5 + 0.5 * Math.sin(oceanTime * 3.4 + i * 2.1);
+const gw = (10 + depthRatio * 24) * (0.65 + shimmer * 0.5);
+ctx.fillStyle = `rgba(224, 245, 255, ${(0.07 + shimmer * 0.22) * (ctx.fillStyle = `rgba(224, 245, 255, ${(0.07 + shimmer * 0.22) * (0.45 + depthRatio * 0.55)})`;
+ctx.fillRect(gx - gw / 2, gy, gw, 1.5 + depthRatio * 1.4);
 }
 
+// Breaking whitecap foam streaks across the mid and foreground swells
+for (let i = 0; i < 16; i++) {
+const depthRatio = (i % 4) / 3;
+const fy = SEA_Y + 8 + depthRatio * 54;
+const fSpd = 26 + depthRatio * 38;
+const fx = ((i * 119.3 - oceanTime * fSpd) % (canvas.width + 90) + (canvas.width + 90)) % (canvas.width + 90) - 45;
+const pulse = 0.5 + 0.5 * Math.sin(oceanTime * 2.5 + i * 1.7);
+ctx.save();
+ctx.globalAlpha = (0.14 + pulse * 0.24) * (0.5 + depthRatio * 0.5);
+ctx.fillStyle = seaFoam;
+ctx.beginPath();
+ctx.ellipse(fx, fy + Math.sin(fx * 0.02 + oceanTime * 1.8) * 3, 9 + depthRatio * 14, 1.3 + depthRatio * 1.1, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+  
 // 4. SINKING SHIPS (STERN DOWN TILT INTO WATER + THICK SMOKE CASCADES)
 sinkingBoats.forEach(s => {
 ctx.save();
@@ -2705,7 +2860,79 @@ ctx.arc(p.x, p.y, p.size * (0.6 + (1 - alpha) * 0.8), 0, Math.PI * 2);
 ctx.fill();
 ctx.globalAlpha = 1.0;
 });
+// 18. BIG MULTI-STAGE AIRCRAFT EXPLOSIONS
+explosions.forEach(ex => {
+ctx.save();
 
+// Expanding dark smoke cloud
+ex.smokes.forEach(sm => {
+const t = sm.age / sm.life;
+if (t >= 1) return;
+const a = (1 - t) * 0.55;
+const g = ctx.createRadialGradient(sm.x, sm.y, sm.r * 0.1, sm.x, sm.y, sm.r);
+g.addColorStop(0, `rgba(${sm.shade}, ${sm.shade}, ${sm.shade + 6}, ${a})`);
+g.addColorStop(1, "rgba(20, 24, 30, 0)");
+ctx.fillStyle = g;
+ctx.beginPath();
+ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+ctx.fill();
+});
+
+// Shockwave ring
+if (ex.age < 26) {
+const rt = ex.age / 26;
+ctx.strokeStyle = `rgba(255, 232, 175, ${(1 - rt) * 0.7})`;
+ctx.lineWidth = Math.max(1, (1 - rt) * 6 * ex.scale);
+ctx.beginPath();
+ctx.arc(ex.x, ex.y, ex.ringMax * rt, 0, Math.PI * 2);
+ctx.stroke();
+}
+
+// Layered fireballs
+ex.fireballs.forEach(fb => {
+if (ex.age < fb.delay || fb.age >= fb.life) return;
+const t = fb.age / fb.life;
+const a = Math.max(0, 1 - t);
+const g = ctx.createRadialGradient(fb.x, fb.y, fb.r * 0.08, fb.x, fb.y, fb.r);
+g.addColorStop(0, `rgba(255, 252, 220, ${a})`);
+g.addColorStop(0.35, `rgba(255, ${Math.round(165 - t * 90)}, 25, ${a * 0.92})`);
+g.addColorStop(0.75, `rgba(210, 45, 18, ${a * 0.55})`);
+g.addColorStop(1, "rgba(80, 15, 10, 0)");
+ctx.fillStyle = g;
+ctx.beginPath();
+ctx.arc(fb.x, fb.y, fb.r, 0, Math.PI * 2);
+ctx.fill();
+});
+
+// Initial blinding flash core
+if (ex.age < 10) {
+const ft = 1 - ex.age / 10;
+const fr = (52 + ex.age * 5) * ex.scale;
+const fg = ctx.createRadialGradient(ex.x, ex.y, 2, ex.x, ex.y, fr);
+fg.addColorStop(0, `rgba(255, 255, 245, ${ft})`);
+fg.addColorStop(0.5, `rgba(255, 215, 120, ${ft * 0.65})`);
+fg.addColorStop(1, "rgba(255, 140, 30, 0)");
+ctx.fillStyle = fg;
+ctx.beginPath();
+ctx.arc(ex.x, ex.y, fr, 0, Math.PI * 2);
+ctx.fill();
+}
+
+// Flying fiery sparks & debris streaks
+ex.sparks.forEach(sp => {
+const t = sp.age / sp.life;
+if (t >= 1) return;
+ctx.globalAlpha = 1 - t;
+ctx.strokeStyle = sp.color;
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(sp.x, sp.y);
+ctx.lineTo(sp.x - sp.vx * 2.2, sp.y - sp.vy * 2.2);
+ctx.stroke();
+});
+
+ctx.restore();
+});
 ctx.restore();
 }
 
@@ -2740,6 +2967,37 @@ c.x -= c.speed;
 if (c.x + c.w < 0) {
 c.x = canvas.width + 50;
 c.y = 20 + Math.random() * 220;
+  // Update big aircraft explosions
+for (let i = explosions.length - 1; i >= 0; i--) {
+const ex = explosions[i];
+ex.age++;
+ex.fireballs.forEach(fb => {
+if (ex.age < fb.delay) return;
+fb.age++;
+fb.x += fb.vx;
+fb.y += fb.vy;
+fb.vx *= 0.94;
+fb.vy *= 0.94;
+fb.r += fb.grow;
+fb.grow *= 0.92;
+});
+ex.smokes.forEach(sm => {
+sm.age++;
+sm.x += sm.vx;
+sm.y += sm.vy;
+sm.vx *= 0.96;
+sm.r += sm.grow;
+sm.grow *= 0.96;
+});
+ex.sparks.forEach(sp => {
+sp.age++;
+sp.x += sp.vx;
+sp.y += sp.vy;
+sp.vy += 0.14;
+sp.vx *= 0.98;
+});
+if (ex.age >= ex.maxAge) explosions.splice(i, 1);
+}
 }
 });
 
@@ -3338,6 +3596,7 @@ animId = requestAnimationFrame(combatLoop);
 
 function killEnemy(idx) {
 const e = enemies[idx];
+spawnBigExplosion(e.x + e.w / 2, e.y + e.h / 2, 1.15);
 if (!e) return;
 
 spawnParticles(e.x + e.w * 0.5, e.y + e.h * 0.5, 34, ["#ff4757", "#ffa502", "#fde047", "#1e293b"], 1.8);
