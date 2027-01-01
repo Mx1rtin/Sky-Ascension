@@ -701,6 +701,15 @@ letter-spacing: 0.4px;
 cursor: not-allowed;
 text-align: center;
 }
+/* Keep Historical Livery and bottom buttons aligned evenly across every Tech Tree row */
+#techTreeGrid .card {
+display: flex;
+flex-direction: column;
+}
+#techTreeGrid .card .livery-select-wrap {
+margin-top: auto;
+padding-top: 10px;
+}
 </style>
 </head>
 <body>
@@ -1317,10 +1326,14 @@ document.getElementById("homeEraTag").textContent = p.era;
 document.getElementById("homePlaneName").textContent = p.name;
 document.getElementById("homeLiveryName").textContent = liv.name;
 document.getElementById("homeWeapons").textContent = getWeaponSummary(p);
-document.getElementById("homeCost").textContent = p.cost === 0 ? "Free" : p.cost.toLocaleString() + " RC";
-document.getElementById("homeHp").textContent = p.hp;
-document.getElementById("homeSpeed").textContent = p.speed;
-  
+
+const rcEl = document.getElementById("homeRc");
+if (rcEl) rcEl.textContent = Math.floor(state.credits).toLocaleString() + " RC";
+const killsEl = document.getElementById("homeKills");
+if (killsEl) killsEl.textContent = state.totalKills.toLocaleString();
+const unlockedEl = document.getElementById("homeUnlocked");
+if (unlockedEl) unlockedEl.textContent = `${state.unlocked.length} / ${PLANES.length}`;
+
 const previewCanvas = document.getElementById("homePreviewCanvas");
 if (previewCanvas) {
 const pctx = previewCanvas.getContext("2d");
