@@ -926,7 +926,10 @@ padding-top: 10px;
 <div class="award-badge">Aircraft Unlocked</div>
 <h2 id="awardTitle">F-22 Raptor Unlocked!</h2>
 <p id="awardSubtitle">5th Gen Stealth Fighter • Equipped for Combat</p>
-<button class="btn" onclick="closeAward()" style="margin: 0 auto;">Enter Hangar</button>
+<div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+<button class="btn" onclick="tryUnlockedPlaneInBattle()">Try It Out in Battle</button>
+<button class="btn btn-secondary" onclick="closeAward()">Enter Hangar</button>
+</div>
 </div>
 </div>
 
@@ -1541,7 +1544,10 @@ document.getElementById("awardOverlay").classList.add("show");
 function closeAward() {
 document.getElementById("awardOverlay").classList.remove("show");
 }
-
+function tryUnlockedPlaneInBattle() {
+closeAward();
+showScreen("combat");
+}
   function showDeathModal(kills, credits) {
 document.getElementById("deathSummary").textContent =
 "Shot down! You brought " + kills + " aircraft down and earned " + credits + " research points on this attempt!";
