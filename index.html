@@ -1223,14 +1223,19 @@ const ENEMY_ERAS = [
 // LOAD SPRITE IMAGES FROM GAME FOLDER
 const imgPlayer = new Image();
 imgPlayer.src = "aircraft.png";
-  imgPlayer.addEventListener("load", () => {
+imgPlayer.addEventListener("load", () => {
 renderHome();
 renderHangar();
 });
 const imgEnemy = new Image();
 imgEnemy.src = "Enemy-Aircraft.png";
+
+const imgPatrol = new Image();
+imgPatrol.src = "patrol.png";
+const imgDestroyer = new Image();
+imgDestroyer.src = "destroyer.png";
 const imgBoss = new Image();
-imgBoss.src ="boss-destroyer.png";
+imgBoss.src = "boss-destroyer.png";
 
 function createDefaultState() {
 return {
@@ -2640,8 +2645,13 @@ ctx.beginPath(); ctx.arc(-s.w * 0.1, -s.h * 0.4, 16 + Math.random() * 8, 0, Math
 ctx.fillStyle = "rgba(239, 68, 68, 0.85)";
 ctx.beginPath(); ctx.arc(-s.w * 0.08, -s.h * 0.35, 9 + Math.random() * 4, 0, Math.PI * 2); ctx.fill();
 
-if (s.isBoss && imgBoss.complete && imgBoss.naturalWidth > 0) {
-ctx.drawImage(imgBoss, -s.w * 0.5, -s.h * 0.5, s.w, s.h);
+let sinkImg = null;
+if (s.isBoss) sinkImg = imgBoss;
+else if (s.kind === "destroyer") sinkImg = imgDestroyer;
+else if (s.kind === "patrol") sinkImg = imgPatrol;
+
+if (sinkImg && sinkImg.complete && sinkImg.naturalWidth > 0) {
+ctx.drawImage(sinkImg, -s.w * 0.5, -s.h * 0.5, s.w, s.h);
 } else {
 ctx.fillStyle = "#1e293b";
 ctx.beginPath();
@@ -2666,7 +2676,18 @@ b.y = waveY - b.h * 0.62;
 ctx.translate(b.x + b.w * 0.5, b.y + b.h * 0.5);
 ctx.rotate(b.pitchAngle);
 
-if (b.kind === "destroyer") {
+const shipImg = b.kind === "destroyer" ? imgDestroyer : imgPatrol;
+
+if (shipImg && shipImg.complete && shipImg.naturalWidth > 0) {
+const aspect = shipImg.naturalWidth / shipImg.naturalHeight;
+let drawW = b.w;
+let drawH = b.w / aspect;
+if (drawH > b.h * 1.45) {
+drawH = b.h * 1.45;
+drawW = drawH * aspect;
+}
+ctx.drawImage(shipImg, -drawW * 0.5, -drawH * 0.55, drawW, drawH);
+} else if (b.kind === "destroyer") {
 ctx.fillStyle = "#334155";
 ctx.beginPath();
 ctx.moveTo(-b.w * 0.48, b.h * 0.35);
@@ -2685,7 +2706,6 @@ ctx.fillRect(-b.w * 0.12, -b.h * 0.66, b.w * 0.22, b.h * 0.24);
 ctx.fillStyle = "#0f172a";
 ctx.fillRect(-b.w * 0.02, -b.h * 0.84, 3.5, b.h * 0.22);
 
-// Dual tracking turrets
 ctx.fillStyle = "#1e293b";
 ctx.fillRect(b.w * 0.18, -b.h * 0.3, 14, 8);
 ctx.fillRect(-b.w * 0.34, -b.h * 0.3, 14, 8);
@@ -2707,7 +2727,9 @@ ctx.stroke();
 ctx.fillStyle = "#64748b";
 ctx.fillRect(-b.w * 0.15, -b.h * 0.44, b.w * 0.32, b.h * 0.34);
 ctx.fillStyle = "#1e293b";
-ctx.beginPath(); ctx.arc(b.w * 0.18, -b.h * 0.2, 6, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath();
+ctx.arc(b.w * 0.18, -b.h * 0.2, 6, 0, Math.PI * 2);
+ctx.fill();
 ctx.fillStyle = "#020617";
 ctx.fillRect(b.w * 0.14, -b.h * 0.24, -14, 3);
 }
