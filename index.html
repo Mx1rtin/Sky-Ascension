@@ -1713,7 +1713,7 @@ const p = getEquippedPlane();
 const liv = getPlaneLivery(p);
 const up = getPlaneUpgrades(p.id);
 const maxHp = p.hp + (up.armor || 0) * 30;
-const speed = p.speed + (up.engine || 0) * 0.45) * 1.2;
+const speed = (p.speed + (up.engine || 0) * 0.45) * 1.2;
 const dmgMult = 1 + (up.weapons || 0) * 0.2;
 
 player = {
