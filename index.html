@@ -2885,8 +2885,17 @@ ctx.restore();
 
 // 14. FALLING ENEMY WRECKS (SMOKING DOWN TO OCEAN)
 fallingWrecks.forEach(w => {
+const cx = w.x + w.w * 0.5;
+const cy = w.y + w.h * 0.5;
+const waveY = SEA_Y + Math.sin((cx + oceanTime * 45) * 0.024) * 4.8 + Math.cos((cx - oceanTime * 30) * 0.016) * 3.2;
+const pad = Math.ceil(Math.hypot(w.w, w.h)) + 6;
+
+// Above-water portion (normal sprite)
 ctx.save();
-ctx.translate(w.x + w.w * 0.5, w.y + w.h * 0.5);
+ctx.beginPath();
+ctx.rect(0, 0, canvas.width, waveY);
+ctx.clip();
+ctx.translate(cx, cy);
 ctx.rotate(w.rot);
 drawAircraftOn(
 ctx,
@@ -2904,8 +2913,62 @@ true
 );
 ctx.restore();
 
+// Underwater portion (deep navy tint + gradual fade into the ocean)
+if (cy + pad * 0.5 > waveY) {
+const depth = Math.max(0, Math.min(1, (cy - waveY) / 110));
+if (!window._wreckTintCanvas) window._wreckTintCanvas = document.createElement("canvas");
+const tc = window._wreckTintCanvas;
+if (tc.width !== pad || tc.height !== pad) {
+tc.width = pad;
+tc.height = pad;
+}
+const tctx = tc.getContext("2d");
+tctx.clearRect(0, 0, pad, pad);
+tctx.save();
+tctx.translate(pad * 0.5, pad * 0.5);
+tctx.rotate(w.rot);
+drawAircraftOn(
+tctx,
+-w.w * 0.5,
+-w.h * 0.5,
+w.w,
+w.h,
+"#1e293b",
+"#0f172a",
+w.style,
+w.facingRight,
+0,
+"#ef4444",
+true
+);
+tctx.globalCompositeOperation = "source-atop";
+tctx.fillStyle = `rgba(6, 28, 58, ${0.58 + depth * 0.32})`;
+tctx.fillRect(-pad, -pad, pad * 2, pad * 2);
+tctx.restore();
+
+ctx.save();
+ctx.beginPath();
+ctx.rect(0, waveY, canvas.width, canvas.height - waveY);
+ctx.clip();
+ctx.globalAlpha = Math.max(0.12, 0.78 - depth * 0.62);
+ctx.drawImage(tc, cx - pad * 0.5, cy - pad * 0.5);
+ctx.restore();
+
+// White water-surface foam ripple while the plane crosses the waves
+if (cy - pad * 0.5 < waveY) {
+ctx.save();
+ctx.fillStyle = "rgba(224, 242, 254, 0.55)";
+ctx.beginPath();
+ctx.ellipse(cx, waveY + 1, w.w * 0.42, 3.5, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+}
+
+if (!w.sinking) {
 ctx.fillStyle = "rgba(30, 41, 59, 0.75)";
-ctx.beginPath(); ctx.arc(w.x + w.w * 0.5, w.y + w.h * 0.5, 7 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(cx, cy, 7 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
+}
 });
 
 // 15. ENEMY AIRCRAFT (SPAWNED FROM ENEMY-AIRCRAFT.PNG)
