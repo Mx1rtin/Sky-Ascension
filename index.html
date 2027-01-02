@@ -3676,19 +3676,24 @@ fallingWrecks.forEach(w => {
       // Small splash radius that damages boats on or near impact
       const splashRadius = 95;
       const splashDamage = 35;
-      for (let i = enemyBoats.length - 1; i >= 0; i--) {
-        const b = enemyBoats[i];
-        const bx = b.x + b.w * 0.5;
-        const by = b.y + b.h * 0.5;
-        const dist = Math.hypot(bx - impactX, by - impactY);
-        if (dist <= splashRadius + b.w * 0.35) {
-          b.hp -= splashDamage;
-          spawnParticles(bx, by, 10, ["#fb923c", "#ef4444", "#fef08a"], 1.5);
-          if (b.hp <= 0 && typeof killBoat === "function") {
-            killBoat(i);
-          }
-        }
-      }
+     for (let i = boats.length - 1; i >= 0; i--) {
+const b = boats[i];
+const bx = b.x + b.w * 0.5;
+const by = b.y + b.h * 0.5;
+const dist = Math.hypot(bx - impactX, by - impactY);
+if (dist <= splashRadius + b.w * 0.35) {
+b.hp -= splashDamage;
+spawnParticles(bx, by, 10, ["#fb923c", "#ef4444", "#fef08a"], 1.5);
+if (b.hp <= 0) {
+if (typeof killBoat === "function") {
+killBoat(i);
+} else {
+sinkingBoats.push({ ...b, tilt: 0, vy: 0.4 });
+boats.splice(i, 1);
+}
+}
+}
+}
     }
   } else {
     // Sinking underwater
