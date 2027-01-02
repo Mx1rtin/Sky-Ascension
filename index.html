@@ -1713,7 +1713,7 @@ const p = getEquippedPlane();
 const liv = getPlaneLivery(p);
 const up = getPlaneUpgrades(p.id);
 const maxHp = p.hp + (up.armor || 0) * 30;
-const speed = p.speed + (up.engine || 0) * 0.45;
+const speed = p.speed + (up.engine || 0) * 0.45) * 1.2;
 const dmgMult = 1 + (up.weapons || 0) * 0.2;
 
 player = {
@@ -3056,7 +3056,7 @@ document.getElementById("bossHpText").textContent = `${Math.max(0, Math.round(bo
 function combatLoop() {
 if (!combatActive) return;
 
-oceanTime += 0.04;
+oceanTime += 0.02;
 bgOffset += 1.8;
 
 // Cloud drift
@@ -3706,7 +3706,7 @@ x: e.x,
 y: e.y,
 w: e.w,
 h: e.h,
-vx: -e.speed * 0.6,
+vx: -e.speed * 1.1,
 vy: -1.2,
 vRot: (Math.random() - 0.5) * 0.16,
 rot: e.pitch || 0,
