@@ -3635,16 +3635,34 @@ sinkingBoats = sinkingBoats.filter(s => s.y < SEA_Y + 95);
 // Falling aircraft wrecks
 fallingWrecks.forEach(w => {
 w.x += w.vx;
-w.vy += 0.26;
+w.vy += 0.11;
 w.y += w.vy;
-w.rot += w.vRot;
+w.rot = -Math.atan2(w.vy, -w.vx);
+
+// Thick black smoke trail behind the tail
+const tailX = w.x + w.w * 0.5 + Math.cos(w.rot) * (w.w * 0.42);
+const tailY = w.y + w.h * 0.5 + Math.sin(w.rot) * (w.w * 0.42);
+for (let s = 0; s < 2; s++) {
+particles.push({
+x: tailX + (Math.random() - 0.5) * 6,
+y: tailY + (Math.random() - 0.5) * 6,
+vx: (Math.random() - 0.5) * 0.7,
+vy: -0.35 - Math.random() * 0.45,
+size: 6 + Math.random() * 7,
+life: 38 + Math.floor(Math.random() * 20),
+maxLife: 58,
+color: Math.random() < 0.25 ? "#1f2937" : "#0b0f14",
+gravity: -0.012
+});
+}
+
 if (w.y >= SEA_Y - 10) {
 spawnSplash(w.x + w.w * 0.5, SEA_Y);
 spawnParticles(w.x + w.w * 0.5, SEA_Y, 24, ["#e0f2fe", "#38bdf8", "#1e293b"], 1.5);
 triggerScreenShake(3);
 }
 });
-fallingWrecks = fallingWrecks.filter(w => w.y < SEA_Y - 10);
+fallingWrecks = fallingWrecks.filter(w => w.y < SEA_Y - 10 && w.x + w.w > -120);
 
 // Update particle cascades
 particles.forEach(p => {
@@ -3701,15 +3719,17 @@ spawnBigExplosion(e.x + e.w / 2, e.y + e.h / 2, 1.15);
 spawnParticles(e.x + e.w * 0.5, e.y + e.h * 0.5, 34, ["#ff4757", "#ffa502", "#fde047", "#1e293b"], 1.8);
 triggerScreenShake(4.5);
 
+const wreckVx = -Math.max(e.speed * 1.15, 2.8);
+const wreckVy = Math.sin(e.pitch || 0) * e.speed + 0.9;
 fallingWrecks.push({
 x: e.x,
 y: e.y,
 w: e.w,
 h: e.h,
-vx: -e.speed * 1.1,
-vy: -1.2,
-vRot: (Math.random() - 0.5) * 0.16,
-rot: e.pitch || 0,
+vx: wreckVx,
+vy: wreckVy,
+vRot: 0,
+rot: -Math.atan2(wreckVy, -wreckVx),
 style: e.style,
 facingRight: false
 });
